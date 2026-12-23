@@ -1,0 +1,398 @@
+@startuml class_diagram
+!pragma layout smetana
+title Biểu Đồ Lớp (Class Diagram)\nHệ Thống Quản Lý và Đặt Vé Xe Khách
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam packageFontSize 12
+skinparam linetype ortho
+skinparam backgroundColor white
+skinparam class {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+    ArrowColor #A80036
+}
+
+package "com.bus.common.enums" #E8E8FF {
+    enum Role {
+        ADMIN
+        CUSTOMER
+        DRIVER
+    }
+    enum BookingStatus {
+        PENDING
+        CONFIRMED
+        CANCELLED
+        EXPIRED
+    }
+    enum PaymentStatus {
+        PENDING
+        SUCCESS
+        FAILED
+        REFUNDED
+    }
+    enum SeatStatus {
+        AVAILABLE
+        HELD
+        BOOKED
+    }
+    enum TripStatus {
+        SCHEDULED
+        PREPARING
+        DEPARTED
+        IN_TRANSIT
+        ARRIVED
+        COMPLETED
+        CANCELLED
+    }
+}
+
+package "com.bus.common.dto" #E8FFE8 {
+    class UserDTO <<Serializable>> {
+        - userId : long
+        - username : String
+        - email : String
+        - phone : String
+        - role : Role
+        - status : String
+        - fullName : String
+        - token : String
+    }
+
+    class BookingDTO <<Serializable>> {
+        - bookingId : long
+        - bookingCode : String
+        - customerId : long
+        - tripId : long
+        - totalAmount : BigDecimal
+        - status : BookingStatus
+        - bookedAt : String
+        - expiresAt : String
+        - details : List<BookingDetailDTO>
+    }
+
+    class BookingDetailDTO <<Serializable>> {
+        - detailId : long
+        - bookingId : long
+        - seatId : long
+        - seatNumber : String
+        - price : BigDecimal
+        - status : String
+        - boardingStatus : String
+    }
+
+    class TripDTO <<Serializable>> {
+        - tripId : long
+        - routeId : long
+        - busId : long
+        - driverId : Long
+        - departureTime : String
+        - arrivalTime : String
+        - ticketPrice : BigDecimal
+        - status : TripStatus
+        - totalSeats : int
+        - availableSeats : int
+    }
+
+    class BusDTO <<Serializable>> {
+        - busId : long
+        - plateNumber : String
+        - busType : String
+        - totalSeats : int
+        - status : String
+    }
+
+    class SeatDTO <<Serializable>> {
+        - seatId : long
+        - busId : long
+        - seatNumber : String
+        - seatType : String
+        - status : SeatStatus
+    }
+
+    class RouteDTO <<Serializable>> {
+        - routeId : long
+        - departure : String
+        - destination : String
+        - distanceKm : double
+        - estimatedDuration : int
+    }
+
+    class PaymentDTO <<Serializable>> {
+        - paymentId : long
+        - bookingId : long
+        - transactionCode : String
+        - provider : String
+        - amount : BigDecimal
+        - status : String
+        - paymentUrl : String
+    }
+
+    class MessageDTO <<Serializable>> {
+        - messageId : long
+        - senderId : long
+        - receiverId : Long
+        - tripId : long
+        - content : String
+        - sentAt : String
+        - status : String
+    }
+
+    class ReviewDTO <<Serializable>> {
+        - reviewId : long
+        - customerId : long
+        - tripId : long
+        - rating : int
+        - comment : String
+    }
+
+    class NotificationDTO <<Serializable>> {
+        - notificationId : long
+        - userId : long
+        - title : String
+        - content : String
+        - isRead : boolean
+    }
+
+    class IncidentDTO <<Serializable>> {
+        - incidentId : long
+        - tripId : long
+        - driverId : long
+        - description : String
+        - status : String
+    }
+}
+
+package "com.bus.common.protocol" #FFE8E8 {
+    class Request {
+        - requestId : String
+        - action : String
+        - token : String
+        - data : JsonElement
+        + getDataAsJsonObject() : JsonObject
+    }
+
+    class Response {
+        - requestId : String
+        - status : String
+        - code : String
+        - message : String
+        - data : JsonElement
+        + {static} success() : Response
+        + {static} error() : Response
+        + isSuccess() : boolean
+    }
+
+    class Event {
+        - type : String = "EVENT"
+        - event : String
+        - data : JsonElement
+    }
+
+    class ProtocolConstants {
+        + {static} DEFAULT_PORT : int = 8888
+        + {static} AUDIO_PORT : int = 8889
+        + {static} RMI_REGISTRY_PORT : int = 1099
+        + {static} HOLD_TIMEOUT_SECONDS : int = 300
+    }
+
+    class ResponseCode {
+        + {static} SUCCESS : String
+        + {static} UNAUTHORIZED : String
+        + {static} SEAT_UNAVAILABLE : String
+        + {static} SERVER_ERROR : String
+    }
+}
+
+package "com.bus.common.rmi" #FFFFF0 {
+    interface IBusBookingRmiService <<Remote>> {
+        + ping() : String
+        + login(username, password) : UserDTO
+        + searchTrips(...) : List<TripDTO>
+        + getSeatMap(tripId) : List<SeatDTO>
+        + holdSeats(...) : boolean
+        + createBooking(...) : BookingDTO
+        + createPayment(...) : PaymentDTO
+        + getBookingHistory(custId) : List<BookingDTO>
+        + cancelBooking(...) : boolean
+        + getDashboardStats() : Map
+        + getAllRoutes() : List<RouteDTO>
+        + getAllBuses() : List<BusDTO>
+        + getAllTrips() : List<TripDTO>
+        + getAllBookings() : List<BookingDTO>
+    }
+}
+
+package "com.bus.server.service" #FFF0E8 {
+    class AuthService {
+        - userRepository : UserRepository
+        + login(username, password) : UserDTO
+        + register(...) : UserDTO
+        + changePassword(...) : boolean
+    }
+
+    class CustomerService {
+        - tripRepository : TripRepository
+        - seatRepository : SeatRepository
+        - bookingRepository : BookingRepository
+        - paymentGateway : PaymentGateway
+        + searchTrips(...) : List<TripDTO>
+        + holdSeats(...) : boolean
+        + createBooking(...) : BookingDTO
+        + createPayment(...) : PaymentDTO
+        + cancelBooking(...) : boolean
+    }
+
+    class AdminService {
+        - userRepository : UserRepository
+        - busRepository : BusRepository
+        - routeRepository : RouteRepository
+        - tripRepository : TripRepository
+        + getDashboardStats() : Map
+        + getAllUsers() : List<UserDTO>
+        + createBus(...) : long
+        + createTrip(...) : long
+        + cancelTrip(...) : boolean
+    }
+
+    class DriverService {
+        - tripRepository : TripRepository
+        - bookingRepository : BookingRepository
+        - incidentRepository : IncidentRepository
+        + getDriverTrips(driverId) : List<TripDTO>
+        + updateTripStatus(...) : boolean
+        + updateBoarding(...) : boolean
+        + reportIncident(...) : long
+    }
+
+    class ChatService {
+        - messageRepository : MessageRepository
+        - notificationRepository : NotificationRepository
+        + sendMessage(msg) : MessageDTO
+        + getHistory(...) : List<MessageDTO>
+        + sendNotification(...) : void
+    }
+}
+
+package "com.bus.server.network" #F0F0FF {
+    class ServerMain {
+        - port : int
+        - serverSocket : ServerSocket
+        - clientThreadPool : ExecutorService
+        + start() : void
+        + stop() : void
+    }
+
+    class ClientHandler <<Runnable>> {
+        - socket : Socket
+        - currentUser : UserDTO
+        + run() : void
+        - handleRequest(req) : Response
+        + sendResponse(res) : void
+        + sendMessage(json) : void
+    }
+
+    class ClientManager {
+        - {static} onlineClients : Map<String, ClientHandler>
+        + {static} registerClient(...) : void
+        + {static} broadcastEvent(...) : void
+        + {static} sendEventToUser(...) : void
+    }
+
+    class SessionManager {
+        - {static} sessions : Map<String, UserSessionInfo>
+        + {static} createSession(user) : String
+        + {static} getUser(token) : UserDTO
+        + {static} removeSession(token) : void
+    }
+
+    class AudioRelayServer <<Thread>> {
+        - port : int
+        - socket : DatagramSocket
+        + run() : void
+        + shutdown() : void
+    }
+}
+
+package "com.bus.server.payment" #FFF8E8 {
+    interface PaymentGateway {
+        + createPayment(booking) : PaymentDTO
+        + verifyCallback(txnCode, hash) : boolean
+    }
+
+    class MockVNPayService {
+        + createPayment(booking) : PaymentDTO
+        + verifyCallback(...) : boolean
+    }
+}
+
+package "com.bus.client" #E8FFF0 {
+    class SocketClient {
+        - {static} instance : SocketClient
+        - host : String
+        - port : int
+        - requestManager : RequestManager
+        + {static} getInstance() : SocketClient
+        + connect() : boolean
+        + sendRequest(req) : Response
+        + addEventListener(...) : void
+        + disconnect() : void
+    }
+
+    class RequestManager {
+        - pendingRequests : Map<String, CompletableFuture<Response>>
+        + sendRequest(req, sender, timeout) : Response
+        + complete(requestId, response) : void
+    }
+
+    class UserSession {
+        - {static} currentUser : UserDTO
+        - {static} token : String
+        + {static} getUser() : UserDTO
+        + {static} isLoggedIn() : boolean
+    }
+}
+
+package "com.bus.server.rmi" #FFF0FF {
+    class BusBookingRmiServiceImpl <<UnicastRemoteObject>> {
+        - authService : AuthService
+        - customerService : CustomerService
+        - adminService : AdminService
+    }
+
+    class RmiServerManager {
+        - {static} registry : Registry
+        + {static} startServer() : boolean
+        + {static} stopServer() : void
+    }
+}
+
+' ===== RELATIONSHIPS =====
+UserDTO --> Role
+BookingDTO --> BookingStatus
+TripDTO --> TripStatus
+SeatDTO --> SeatStatus
+BookingDTO "1" *-- "0..*" BookingDetailDTO : contains
+
+MockVNPayService ..|> PaymentGateway
+BusBookingRmiServiceImpl ..|> IBusBookingRmiService
+
+CustomerService --> PaymentGateway
+ClientHandler --> AuthService
+ClientHandler --> AdminService
+ClientHandler --> CustomerService
+ClientHandler --> DriverService
+ClientHandler --> ChatService
+
+BusBookingRmiServiceImpl --> AuthService
+BusBookingRmiServiceImpl --> CustomerService
+BusBookingRmiServiceImpl --> AdminService
+
+ServerMain *-- AudioRelayServer
+ServerMain *-- "0..*" ClientHandler : manages
+SocketClient *-- RequestManager
+ClientHandler ..> ClientManager : uses
+ClientHandler ..> SessionManager : uses
+ClientManager "1" o-- "0..*" ClientHandler : tracks
+RmiServerManager *-- BusBookingRmiServiceImpl
+
+@enduml

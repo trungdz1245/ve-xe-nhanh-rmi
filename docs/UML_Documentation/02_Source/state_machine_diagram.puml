@@ -1,0 +1,62 @@
+@startuml state_machine_diagram
+!pragma layout smetana
+title Bieu Do Trang Thai (State Machine Diagram)\nVong doi Don Dat Ve (Booking), Ghe (Seat) va Chuyen xe (Trip)
+skinparam backgroundColor white
+skinparam state {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+state "Booking Lifecycle" as BookingLife {
+    [*] --> PENDING : createBooking()
+
+    state PENDING : Don dat ve moi tao\nCho thanh toan
+    state CONFIRMED : Da thanh toan\nVe co hieu luc
+    state CANCELLED : Da huy don ve
+    state EXPIRED : Don dat ve het han
+
+    PENDING --> CONFIRMED : confirmPayment()\n[payment.status == SUCCESS]
+    PENDING --> CANCELLED : cancelBooking()
+    PENDING --> EXPIRED : [expires_at < NOW()]\n/ SeatExpirationScheduler
+    CONFIRMED --> CANCELLED : cancelBooking()\n[refund neu can]
+    CANCELLED --> [*]
+    EXPIRED --> [*]
+    CONFIRMED --> [*] : Chuyen xe hoan thanh
+}
+
+state "Seat Status Lifecycle\n(trip_seat_status)" as SeatLife {
+    [*] --> AVAILABLE : Khoi tao khi tao chuyen
+
+    state AVAILABLE : Ghe trong\nCo the giu cho
+    state HELD : Dang giu cho\nhold_expires_at
+    state BOOKED : Da dat thanh cong
+
+    AVAILABLE --> HELD : holdSeat()\n/ set hold_expires_at
+    HELD --> BOOKED : createBooking()
+    HELD --> AVAILABLE : releaseSeat()
+    HELD --> AVAILABLE : [hold_expires_at < NOW()]\n/ SeatExpirationScheduler
+    BOOKED --> AVAILABLE : cancelBooking()\n/ giai phong ghe
+}
+
+state "Trip Status Lifecycle" as TripLife {
+    [*] --> SCHEDULED : createTrip()
+
+    state SCHEDULED : Da len lich
+    state PREPARING : Dang chuan bi
+    state DEPARTED : Da khoi hanh
+    state IN_TRANSIT : Dang di chuyen
+    state ARRIVED : Da den noi
+    state COMPLETED : Hoan thanh
+    state TRIP_CANCELLED : Da huy
+
+    SCHEDULED --> PREPARING : updateTripStatus() [driver]
+    PREPARING --> DEPARTED : updateTripStatus() [driver]
+    DEPARTED --> IN_TRANSIT : updateTripStatus() [driver]
+    IN_TRANSIT --> ARRIVED : updateTripStatus() [driver]
+    ARRIVED --> COMPLETED : updateTripStatus() [driver]
+    SCHEDULED --> TRIP_CANCELLED : cancelTrip() [admin]
+    TRIP_CANCELLED --> [*]
+    COMPLETED --> [*]
+}
+
+@enduml

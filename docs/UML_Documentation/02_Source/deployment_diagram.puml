@@ -1,0 +1,43 @@
+@startuml deployment_diagram
+!pragma layout smetana
+title Bieu Do Trien Khai (Deployment Diagram)\nHe Thong Quan Ly va Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam node {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+node "Client Machine\n<<device>>" as clientDevice {
+    node "JRE 17+" as jre {
+        artifact "BusClient.jar" as clientJar
+    }
+
+    node "Web Browser" as browser {
+        artifact "HTML/CSS/JS Pages" as webFiles
+    }
+}
+
+node "Application Server\n<<device>>" as appServer {
+    node "Docker: bus_booking_spring\n<<execution environment>>" as springContainer {
+        artifact "BusApplication.jar\n(Spring Boot)" as springJar
+        component "HTTP Port 8080" as p8080
+        component "TCP Port 8888" as p8888
+        component "UDP Port 8889" as p8889
+        component "RMI Port 1099" as p1099
+        component "SeatExpirationScheduler" as sched
+    }
+}
+
+node "Database Server\n<<device>>" as dbServer {
+    node "Docker: bus_booking_mysql\n<<execution environment>>" as mysqlContainer {
+        database "MySQL 8.0\nbus_booking\n(Port 3306)" as mysql
+    }
+}
+
+clientJar --> p8888 : <<TCP Socket>>\nNewline-Delimited JSON
+clientJar --> p8889 : <<UDP>>\nVoice Audio
+clientJar --> p1099 : <<Java RMI>>\nJRMP
+webFiles --> p8080 : <<HTTP/REST>>
+springJar --> mysql : <<JDBC>>\nMySQL Protocol
+
+@enduml

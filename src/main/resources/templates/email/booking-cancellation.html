@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head><meta charset="UTF-8"><title>Xác nhận hủy vé</title></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 0;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);">
+
+      <tr>
+        <td style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:28px 32px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:6px;">🚍</div>
+          <h1 style="margin:0;color:#fff;font-size:20px;font-weight:800;">Vé xe nhanh</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,.8);font-size:13px;">Hệ thống đặt vé xe khách trực tuyến</p>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:28px 32px 0;text-align:center;">
+          <div style="display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:99px;padding:8px 20px;font-size:13px;font-weight:700;">
+            🚫 Vé đã được hủy
+          </div>
+          <h2 style="margin:14px 0 4px;font-size:20px;color:#0f172a;font-weight:800;">Xác nhận hủy vé thành công</h2>
+          <p style="margin:0;color:#64748b;font-size:14px;">Chúng tôi đã ghi nhận yêu cầu hủy vé của bạn.</p>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:20px 32px;">
+          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:16px;text-align:center;">
+            <div style="font-size:11px;color:#b91c1c;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Mã vé đã hủy</div>
+            <div style="font-size:24px;font-weight:900;color:#7f1d1d;letter-spacing:2px;text-decoration:line-through;" th:text="${booking.bookingCode}">BKG-20261213-1234</div>
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:0 32px 20px;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+            <tr>
+              <td style="padding:14px 20px;border-bottom:1px solid #e2e8f0;">
+                <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Hành trình đã hủy</div>
+                <div style="font-size:15px;font-weight:800;color:#374151;">
+                  <span th:text="${booking.departure}">Hà Nội</span>
+                  <span style="color:#9ca3af;margin:0 8px;">→</span>
+                  <span th:text="${booking.destination}">Đà Nẵng</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding:12px 20px;border-right:1px solid #e2e8f0;width:50%;">
+                      <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Ngày khởi hành</div>
+                      <div style="font-size:13px;font-weight:600;color:#374151;" th:text="${booking.departureTime}">2026-11-28 19:00</div>
+                    </td>
+                    <td style="padding:12px 20px;width:50%;">
+                      <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Ghế đã hủy</div>
+                      <div style="font-size:13px;font-weight:600;color:#374151;" th:text="${booking.seats}">A02</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px 20px;border-top:1px solid #e2e8f0;" colspan="2">
+                      <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Trạng thái hoàn tiền</div>
+                      <div style="font-size:13px;font-weight:600;color:#374151;">
+                        Hoàn tiền theo chính sách nhà xe (liên hệ hotline để biết thêm chi tiết)
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:0 32px 28px;text-align:center;">
+          <a th:href="${baseUrl + '/customer.html'}"
+             style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:11px 24px;border-radius:9px;font-size:14px;font-weight:700;">
+            Đặt vé mới →
+          </a>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="background:#f8fafc;padding:16px 32px;text-align:center;border-top:1px solid #e2e8f0;">
+          <p style="margin:0;color:#94a3b8;font-size:12px;">
+            Email tự động từ Vé xe nhanh – Vui lòng không trả lời.<br>
+            Hỗ trợ: <a th:href="${baseUrl}" style="color:#2563eb;">vexekhach.vn</a>
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

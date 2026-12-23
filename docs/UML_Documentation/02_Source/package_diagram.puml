@@ -1,0 +1,73 @@
+@startuml package_diagram
+!pragma layout smetana
+title Bieu Do Goi (Package Diagram)\nHe Thong Quan Ly va Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam package {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+package "com.bus" as root {
+
+    package "com.bus.common" as common {
+        package "dto" as cdto
+        package "enums" as cenums
+        package "protocol" as cprotocol
+        package "rmi" as crmi
+        package "security" as csec
+    }
+
+    package "com.bus.client" as client {
+        package "network" as cnet
+        package "session" as csess
+        package "ui" as cui
+        package "rmi" as clrmi
+    }
+
+    package "com.bus.server" as server {
+        package "config" as scfg
+        package "database" as sdb
+        package "network" as snet
+        package "payment" as spay
+        package "repository" as srepo
+        package "rmi" as srmi
+        package "scheduler" as ssched
+        package "service" as ssvc
+    }
+
+    package "com.bus.spring" as spring {
+        package "config" as spcfg
+        package "controller" as spctrl
+        package "dto" as spdto
+    }
+}
+
+client ..> common : <<import>>
+server ..> common : <<import>>
+spring ..> common : <<import>>
+spring ..> server : <<import>>
+
+cnet ..> cprotocol : <<import>>
+cnet ..> cdto : <<import>>
+cui ..> csess : <<import>>
+cui ..> cnet : <<import>>
+clrmi ..> crmi : <<import>>
+
+snet ..> cprotocol : <<import>>
+snet ..> cdto : <<import>>
+ssvc ..> srepo : <<import>>
+ssvc ..> cdto : <<import>>
+ssvc ..> snet : <<import>>
+ssvc ..> spay : <<import>>
+srepo ..> sdb : <<import>>
+srepo ..> cdto : <<import>>
+sdb ..> scfg : <<import>>
+srmi ..> crmi : <<import>>
+srmi ..> ssvc : <<import>>
+ssched ..> sdb : <<import>>
+ssched ..> snet : <<import>>
+spctrl ..> ssvc : <<import>>
+spctrl ..> cdto : <<import>>
+cdto ..> cenums : <<import>>
+
+@enduml

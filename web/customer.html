@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vé xe nhanh | Đặt vé xe khách trực tuyến</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    /* Edge-to-Edge Hero & Widescreen Shell */
+    .shell { max-width: 1600px; width: 100%; margin: 0 auto; padding: 0 clamp(18px, 2.8vw, 48px); }
+
+    .cust-hero {
+      background:
+        radial-gradient(circle at 86% 22%, rgba(249,115,22,.32), transparent 40%),
+        radial-gradient(circle at 14% 85%, rgba(20,184,166,.36), transparent 48%),
+        linear-gradient(135deg, #072034 0%, #0c3552 50%, #0f766e 100%);
+      color: #fff;
+      padding: 40px 0 72px;
+      position: relative;
+    }
+    .cust-hero-inner { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 18px; }
+    .cust-hero h1 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 800; letter-spacing: -.6px; line-height: 1.18; }
+    .cust-hero p { opacity: .9; margin-top: 8px; font-size: 1rem; max-width: 680px; }
+    .hero-badges { display: flex; gap: 9px; flex-wrap: wrap; }
+    .hero-chip {
+      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22);
+      padding: 7px 14px; border-radius: 999px; font-size: .78rem; font-weight: 600; backdrop-filter: blur(8px);
+    }
+
+    .search-float { margin-top: -36px; position: relative; z-index: 30; }
+    .search-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+      display: grid; grid-template-columns: minmax(0,1.3fr) auto minmax(0,1.3fr) minmax(0,.95fr) minmax(0,.95fr) auto;
+      gap: 12px; align-items: end;
+    }
+    .swap-btn {
+      width: 42px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--primary); font-weight: 800; font-size: 1.05rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: var(--transition);
+    }
+    .swap-btn:hover { background: var(--primary-light); border-color: var(--primary); transform: rotate(180deg); }
+
+    /* Nav Pills Bar */
+    .tabs-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .pill-tabs-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-tab {
+      padding: 10px 19px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #fff; font-family: inherit; font-size: .85rem; font-weight: 700;
+      color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+    }
+    .pill-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow-primary); }
+
+    .cview { display: none; padding-bottom: 36px; min-height: 48vh; }
+    .cview.active { display: block; }
+
+    /* Widescreen 2-Column Trips Layout (Sidebar Filter + Rich Trip Cards) */
+    .trips-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .filter-panel {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      box-shadow: var(--shadow-sm); position: sticky; top: 82px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .filter-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--bg-alt);
+    }
+    .filter-head strong { font-size: .95rem; color: var(--primary-deep); }
+    .filter-reset {
+      background: none; border: none; color: var(--primary); font-size: .78rem;
+      font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .filter-reset:hover { text-decoration: underline; }
+    .filter-group label.fg-title {
+      display: block; font-size: .76rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .quick-route-list { display: flex; flex-direction: column; gap: 6px; }
+    .qr-chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-secondary);
+      border-radius: 10px; padding: 8px 12px; font-size: .8rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: var(--transition); text-align: left;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .qr-chip:hover, .qr-chip.active { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    .time-chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .t-chip {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 6px;
+      font-size: .76rem; font-weight: 700; color: var(--text-secondary); cursor: pointer;
+      font-family: inherit; transition: var(--transition); text-align: center;
+    }
+    .t-chip:hover, .t-chip.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    .trust-mini {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8faff 100%);
+      border: 1px solid var(--primary-border); border-radius: 14px; padding: 14px;
+      font-size: .78rem; color: var(--text-secondary); line-height: 1.55;
+    }
+
+    /* Lush Full-Width Horizontal Trip Cards */
+    #tripResults { display: flex; flex-direction: column; gap: 18px; }
+    .trip-row {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 22px; padding: 26px 28px;
+      display: grid; grid-template-columns: minmax(0, 1.8fr) 220px 230px; gap: 24px; align-items: center;
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+    }
+    .trip-row:hover { border-color: var(--primary); box-shadow: var(--shadow); transform: translateY(-2px); }
+    .trip-route-visual { display: flex; align-items: center; gap: 16px; margin: 14px 0 10px; }
+    .trip-city { font-size: 1.32rem; font-weight: 800; color: var(--primary-deep); white-space: nowrap; }
+    .trip-track { flex: 1; height: 2px; border-top: 2.5px dashed #5eead4; position: relative; min-width: 48px; }
+    .trip-track::before, .trip-track::after {
+      content: ''; position: absolute; top: -6px; width: 10px; height: 10px; border-radius: 50%;
+    }
+    .trip-track::before { left: 0; background: var(--primary); box-shadow: 0 0 0 4px rgba(13,148,136,.18); }
+    .trip-track::after { right: 0; background: var(--accent); box-shadow: 0 0 0 4px rgba(234,88,12,.18); }
+    .trip-meta-line { font-size: .88rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .trip-mid-col {
+      padding: 0 18px; border-left: 1.5px dashed var(--border); border-right: 1.5px dashed var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+    }
+    .trip-price-col { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 11px; }
+    .trip-price { font-size: 1.7rem; font-weight: 800; color: var(--accent); letter-spacing: -.5px; line-height: 1; }
+
+    /* Ticket Cards Grid */
+    .ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+    .ticket-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 20px; padding: 22px;
+      box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 12px;
+      border-top: 4px solid var(--primary); transition: var(--transition);
+    }
+    .ticket-card:hover { box-shadow: var(--shadow); }
+    .ticket-card.pending { border-top-color: #f59e0b; }
+    .ticket-card.pob { border-top-color: #d97706; }
+    .ticket-card.paid { border-top-color: var(--success); }
+    .ticket-card.cancelled { border-top-color: var(--danger); opacity: .78; }
+
+    .star-btn { font-size: 2rem; border: none; background: transparent; cursor: pointer; color: #d6d3cb; transition: .15s; padding: 0 4px; }
+    .star-btn.on { color: #f59e0b; transform: scale(1.12); }
+
+    .trip-seat-inline { display: none; }
+    @media (max-width: 1180px) {
+      .trips-layout { grid-template-columns: 260px minmax(0, 1fr); }
+      .trip-row { grid-template-columns: minmax(0, 1.5fr) 190px; }
+      .trip-mid-col { display: none; }
+      .trip-seat-inline { display: inline-flex; }
+    }
+    @media (max-width: 960px) {
+      .search-box { grid-template-columns: 1fr auto 1fr; }
+      .trips-layout { grid-template-columns: 1fr; }
+      .filter-panel { position: static; }
+      .quick-route-list { flex-direction: row; flex-wrap: wrap; }
+    }
+    @media (max-width: 680px) {
+      .search-box { grid-template-columns: 1fr; }
+      .swap-btn { display: none; }
+      .trip-row { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+      .trip-price-col { flex-direction: row; justify-content: space-between; align-items: center; text-align: left; padding-top: 12px; border-top: 1px dashed var(--border); }
+      .ticket-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="vw-topbar">
+    <a class="vw-brand" href="/customer.html">
+      <img src="/logo.svg" class="vw-logo-img" alt="Vé xe nhanh">
+      <div class="vw-brand-text"><span>Vé xe nhanh</span><small>Đặt vé trực tuyến</small></div>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-accent btn-sm" href="/booking.html">⚡ Đặt vé ngay</a>
+      <span id="userGreeting" class="badge badge-indigo">👤 Khách hàng</span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <section class="cust-hero">
+    <div class="shell cust-hero-inner">
+      <div>
+        <h1>Xin chào, <span id="heroName">Quý khách</span>! 👋</h1>
+        <p>Tìm chuyến xe nhanh chóng, chọn đúng giường/ghế trên sơ đồ 2 tầng, giữ chỗ thanh toán QR 30 phút hoặc trả tiền khi lên xe.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="hero-chip">⏱ Giữ ghế QR 30 phút</span>
+        <span class="hero-chip">💵 Thanh toán khi lên xe</span>
+        <span class="hero-chip">📱 Vé điện tử QR</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="shell search-float">
+    <div class="search-box">
+      <div class="ac-wrap">
+        <label class="form-label" for="fDep">Điểm đi</label>
+        <input id="fDep" class="form-control" placeholder="Chọn hoặc nhập điểm đi..." autocomplete="off" onfocus="openAc('dep')" oninput="openAc('dep')">
+        <div id="acDep" class="ac-list"></div>
+      </div>
+      <button type="button" class="swap-btn" title="Đảo chiều đi/đến" onclick="swapLocations()">⇄</button>
+      <div class="ac-wrap">
+        <label class="form-label" for="fDest">Điểm đến</label>
+        <input id="fDest" class="form-control" placeholder="Chọn hoặc nhập điểm đến..." autocomplete="off" onfocus="openAc('dest')" oninput="openAc('dest')">
+        <div id="acDest" class="ac-list"></div>
+      </div>
+      <div>
+        <label class="form-label" for="fBusType">Loại xe</label>
+        <select id="fBusType" class="form-control" onchange="renderTrips()">
+          <option value="">Tất cả loại xe</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="fSort">Sắp xếp</label>
+        <select id="fSort" class="form-control" onchange="renderTrips()">
+          <option value="time">Giờ đi sớm nhất</option>
+          <option value="priceAsc">Giá thấp → cao</option>
+          <option value="priceDesc">Giá cao → thấp</option>
+          <option value="seats">Nhiều ghế trống</option>
+        </select>
+      </div>
+      <button class="btn btn-accent btn-lg" onclick="loadTrips()">🔍 Tìm chuyến</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div class="tabs-bar">
+      <nav class="pill-tabs-wrap">
+        <button class="pill-tab active" data-tab="trips" onclick="switchView('trips', this)">🚌 Chuyến xe sắp chạy</button>
+        <button class="pill-tab" data-tab="tickets" onclick="switchView('tickets', this)">🎫 Vé của tôi</button>
+        <button class="pill-tab" data-tab="reviews" onclick="switchView('reviews', this)">⭐ Đánh giá</button>
+        <button class="pill-tab" data-tab="support" onclick="switchView('support', this)">💬 Hỗ trợ</button>
+      </nav>
+      <span style="font-size:.85rem;color:var(--text-muted);font-weight:600;" id="tripCountLabel">Đang tải chuyến xe...</span>
+    </div>
+
+    <!-- VIEW 1: TRIPS (Widescreen 2-column Sidebar + Cards) -->
+    <section id="view-trips" class="cview active">
+      <div class="trips-layout">
+        <aside class="filter-panel">
+          <div class="filter-head">
+            <strong>🎛 Bộ lọc tìm kiếm</strong>
+            <button type="button" class="filter-reset" onclick="resetFilters()">Đặt lại</button>
+          </div>
+
+          <div class="filter-group">
+            <label class="fg-title">Khung giờ khởi hành</label>
+            <div class="time-chip-grid" id="timeChips">
+              <button type="button" class="t-chip active" data-slot="all" onclick="setTimeSlot('all', this)">Tất cả</button>
+              <button type="button" class="t-chip" data-slot="morning" onclick="setTimeSlot('morning', this)">Sáng (05–12h)</button>
+              <button type="button" class="t-chip" data-slot="afternoon" onclick="setTimeSlot('afternoon', this)">Chiều (12–18h)</button>
+              <button type="button" class="t-chip" data-slot="night" onclick="setTimeSlot('night', this)">Tối (18–05h)</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="fg-title" for="fMaxPrice">Giá tối đa: <span id="maxPriceLabel" style="color:var(--accent);">Tất cả</span></label>
+            <input id="fMaxPrice" type="range" min="150000" max="1500000" step="50000" value="1500000" style="width:100%;accent-color:var(--primary);" oninput="onPriceSlider(this.value)">
+          </div>
+
+          <div class="filter-group">
+            <label style="display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--text-secondary);">
+              <input type="checkbox" id="fOnlyAvail" checked onchange="renderTrips()" style="accent-color:var(--primary);width:16px;height:16px;">
+              Chỉ hiện chuyến còn ghế trống
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <label class="fg-title">Tuyến phổ biến</label>
+            <div class="quick-route-list" id="quickRoutePills"></div>
+          </div>
+
+          <div class="trust-mini">
+            <strong style="color:var(--primary-dark);display:block;margin-bottom:4px;">Cam kết Vé xe nhanh</strong>
+            ✓ Khóa ghế tức thì, chống đặt trùng<br>
+            ✓ Giữ ghế thanh toán QR trong 30 phút<br>
+            ✓ Hỗ trợ thanh toán khi lên xe linh hoạt
+          </div>
+        </aside>
+
+        <div>
+          <div id="tripResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MY TICKETS -->
+    <section id="view-tickets" class="cview">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="font-size:1.2rem;font-weight:800;">Lịch sử đặt vé của tôi</h2>
+          <small style="color:var(--text-muted);">Vé chờ thanh toán QR được giữ chỗ tối đa 30 phút kể từ lúc đặt.</small>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadMyBookings()">🔄 Cập nhật</button>
+      </div>
+      <div id="myTicketsGrid" class="ticket-grid"></div>
+    </section>
+
+    <!-- VIEW 3: REVIEWS -->
+    <section id="view-reviews" class="cview">
+      <div class="card">
+        <div class="card-title"><span>⭐ Đánh giá từ hành khách</span></div>
+        <div id="reviewsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SUPPORT -->
+    <section id="view-support" class="cview">
+      <div class="card" style="max-width:920px;">
+        <div class="card-title">
+          <span>💬 Nhắn tin trực tiếp với tổng đài / tài xế</span>
+          <select id="custChatTarget" class="form-control" style="width:260px;padding:7px 12px;" onchange="loadSupportChat()"></select>
+        </div>
+        <div id="custChatLog" style="height:340px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="custChatInput" class="form-control" placeholder="Nhập nội dung cần hỗ trợ..." onkeydown="if(event.key==='Enter') sendSupportMsg()">
+          <button class="btn btn-primary" onclick="sendSupportMsg()">Gửi ➤</button>
+          <button class="btn btn-accent" onclick="callSupportTarget()">📞 Gọi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vw-footer">
+    <div class="vw-footer-inner">
+      <div><strong>Vé xe nhanh</strong> — Đặt vé xe khách trực tuyến an toàn, giữ chỗ chính xác, không trùng ghế.</div>
+      <div style="display:flex;gap:18px;"><a href="/booking.html">Đặt vé</a><a href="#" onclick="switchView('tickets');return false;">Vé của tôi</a><a href="#" onclick="switchView('support');return false;">Hỗ trợ</a></div>
+    </div>
+  </footer>
+
+  <!-- Printable E-Ticket Modal -->
+  <div id="modalTicket" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-content" style="max-width:440px;padding:22px;">
+      <div id="eTicketBody"></div>
+      <div class="modal-footer" style="margin-top:14px;padding-top:12px;">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('modalTicket').style.display='none'">Đóng</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ In vé điện tử</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="modalReview" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-content" style="max-width:430px;">
+      <div class="modal-header"><h3>⭐ Đánh giá chuyến đi</h3><p id="rvTripLabel">—</p></div>
+      <div style="text-align:center;margin-bottom:14px;" id="starPicker"></div>
+      <div class="form-group"><textarea id="rvComment" class="form-control" placeholder="Chia sẻ trải nghiệm chuyến đi của bạn..."></textarea></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('modalReview').style.display='none'">Hủy</button>
+        <button class="btn btn-primary" onclick="submitReview()">Gửi đánh giá</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script src="/js/qrcode.js"></script>
+  <script src="/js/vxn-qr.js"></script>
+  <script>
+    const me = getUser();
+    if (!me) window.location.href = '/index.html';
+    document.getElementById('heroName').textContent = me.fullName || me.username;
+    document.getElementById('userGreeting').textContent = '👤 ' + (me.fullName || me.username);
+
+    let allTrips = [], myBookings = [], chatContacts = [], depLocations = [], destLocations = [];
+    let reviewTripId = 0, reviewRating = 5, ticketTimerHandle = null, activeTimeSlot = 'all', maxPriceFilter = 1500000;
+
+    document.getElementById('starPicker').innerHTML = [1,2,3,4,5].map(n => `<button type="button" class="star-btn on" data-s="${n}" onclick="setStars(${n})">★</button>`).join('');
+
+    function openAc(kind) {
+      const inp = document.getElementById(kind === 'dep' ? 'fDep' : 'fDest');
+      const box = document.getElementById(kind === 'dep' ? 'acDep' : 'acDest');
+      document.getElementById(kind === 'dep' ? 'acDest' : 'acDep').classList.remove('open');
+      const q = inp.value.trim().toLowerCase();
+      const src = kind === 'dep' ? depLocations : destLocations;
+      const items = src.filter(x => !q || x.toLowerCase().includes(q));
+      if (!items.length) { box.classList.remove('open'); return; }
+      box.innerHTML = items.map(loc => `<div class="ac-item" onmousedown="pickAc('${kind}','${loc.replace(/'/g,"\\'")}')">📍 ${loc}</div>`).join('');
+      box.classList.add('open');
+    }
+    function pickAc(kind, val) {
+      document.getElementById(kind === 'dep' ? 'fDep' : 'fDest').value = val;
+      document.getElementById(kind === 'dep' ? 'acDep' : 'acDest').classList.remove('open');
+      loadTrips();
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.ac-wrap')) {
+        document.getElementById('acDep').classList.remove('open');
+        document.getElementById('acDest').classList.remove('open');
+      }
+    });
+
+    function populateSuggestionsFromDb() {
+      fetch('/api/admin/routes').then(r => r.json()).then(res => {
+        const routes = res.data || [];
+        depLocations = [...new Set(routes.map(r => r.departure).filter(Boolean))];
+        destLocations = [...new Set(routes.map(r => r.destination).filter(Boolean))];
+        const box = document.getElementById('quickRoutePills');
+        if (routes.length) {
+          box.innerHTML = '<button type="button" class="qr-chip active" onclick="applyQuickRoute(\'\',\'\',this)"><span>Tất cả tuyến</span><span>→</span></button>'
+            + routes.slice(0, 6).map(r => `<button type="button" class="qr-chip" onclick="applyQuickRoute('${r.departure.replace(/'/g,"\\'")}','${r.destination.replace(/'/g,"\\'")}',this)"><span>${r.departure} → ${r.destination}</span><small style="color:var(--text-muted);">${r.distanceKm ? r.distanceKm+'km' : ''}</small></button>`).join('');
+        }
+      }).catch(() => {});
+    }
+
+    function setTimeSlot(slot, btn) {
+      activeTimeSlot = slot;
+      document.querySelectorAll('#timeChips .t-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTrips();
+    }
+    function onPriceSlider(val) {
+      maxPriceFilter = Number(val);
+      document.getElementById('maxPriceLabel').textContent = maxPriceFilter >= 1500000 ? 'Tất cả' : formatVND(maxPriceFilter);
+      renderTrips();
+    }
+    function resetFilters() {
+      document.getElementById('fDep').value = '';
+      document.getElementById('fDest').value = '';
+      document.getElementById('fBusType').value = '';
+      document.getElementById('fSort').value = 'time';
+      document.getElementById('fMaxPrice').value = '1500000';
+      document.getElementById('fOnlyAvail').checked = true;
+      maxPriceFilter = 1500000;
+      document.getElementById('maxPriceLabel').textContent = 'Tất cả';
+      setTimeSlot('all', document.querySelector('#timeChips [data-slot="all"]'));
+      document.querySelectorAll('.qr-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      loadTrips();
+    }
+
+    function swapLocations() {
+      const dep = document.getElementById('fDep'), dest = document.getElementById('fDest');
+      const tmp = dep.value; dep.value = dest.value; dest.value = tmp;
+      loadTrips();
+    }
+    function applyQuickRoute(dep, dest, btn) {
+      document.getElementById('fDep').value = dep;
+      document.getElementById('fDest').value = dest;
+      document.querySelectorAll('.qr-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      loadTrips();
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll('.cview').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      const tabBtn = btn || document.querySelector(`.pill-tab[data-tab="${name}"]`);
+      if (tabBtn) tabBtn.classList.add('active');
+      document.getElementById('tripCountLabel').style.visibility = name === 'trips' ? 'visible' : 'hidden';
+      if (name === 'tickets') loadMyBookings();
+      else if (ticketTimerHandle) { clearInterval(ticketTimerHandle); ticketTimerHandle = null; }
+      if (name === 'reviews') loadReviews();
+      if (name === 'support') loadChatContacts();
+    }
+
+    function loadTrips() {
+      const dep = encodeURIComponent(document.getElementById('fDep').value.trim());
+      const dest = encodeURIComponent(document.getElementById('fDest').value.trim());
+      fetch(`/api/trips/search?departure=${dep}&destination=${dest}`).then(r => r.json()).then(res => {
+        allTrips = res.data || [];
+        const btSel = document.getElementById('fBusType');
+        const curVal = btSel.value;
+        const types = [...new Set(allTrips.map(t => t.busType).filter(Boolean))];
+        btSel.innerHTML = '<option value="">Tất cả loại xe</option>' + types.map(t => `<option value="${t}">${t}</option>`).join('');
+        btSel.value = types.includes(curVal) ? curVal : '';
+        renderTrips();
+      });
+    }
+
+    function matchTimeSlot(depTimeStr) {
+      if (activeTimeSlot === 'all') return true;
+      const m = String(depTimeStr || '').match(/(\d{2}):\d{2}/);
+      if (!m) return true;
+      const h = Number(m[1]);
+      if (activeTimeSlot === 'morning') return h >= 5 && h < 12;
+      if (activeTimeSlot === 'afternoon') return h >= 12 && h < 18;
+      if (activeTimeSlot === 'night') return h >= 18 || h < 5;
+      return true;
+    }
+
+    function renderTrips() {
+      const bt = document.getElementById('fBusType').value.toLowerCase();
+      const sort = document.getElementById('fSort').value;
+      const onlyAvail = document.getElementById('fOnlyAvail').checked;
+      let list = allTrips.filter(t => {
+        if (bt && !(t.busType || '').toLowerCase().includes(bt)) return false;
+        if (onlyAvail && (t.availableSeats || 0) <= 0) return false;
+        if (maxPriceFilter < 1500000 && Number(t.ticketPrice) > maxPriceFilter) return false;
+        if (!matchTimeSlot(t.departureTime)) return false;
+        return true;
+      });
+      if (sort === 'priceAsc') list.sort((a,b) => Number(a.ticketPrice) - Number(b.ticketPrice));
+      else if (sort === 'priceDesc') list.sort((a,b) => Number(b.ticketPrice) - Number(a.ticketPrice));
+      else if (sort === 'seats') list.sort((a,b) => (b.availableSeats || 0) - (a.availableSeats || 0));
+
+      document.getElementById('tripCountLabel').textContent = `Hiển thị ${list.length} / ${allTrips.length} chuyến xe đang mở bán`;
+      document.getElementById('tripResults').innerHTML = list.map(t => `
+        <article class="trip-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-indigo">${t.busType || 'Xe khách'}</span>
+              <span class="badge ${t.availableSeats > 5 ? 'badge-success' : (t.availableSeats > 0 ? 'badge-warning' : 'badge-danger')} trip-seat-inline">${t.availableSeats > 0 ? `Còn ${t.availableSeats} ghế` : 'Hết ghế'}</span>
+              <span style="font-size:.76rem;color:var(--text-muted);">Biển số: <b>${t.plateNumber || '—'}</b></span>
+            </div>
+            <div class="trip-route-visual">
+              <span class="trip-city">${t.departure}</span>
+              <div class="trip-track"></div>
+              <span class="trip-city">${t.destination}</span>
+            </div>
+            <div class="trip-meta-line">
+              <span>🕒 Khởi hành: <b>${t.departureTime}</b></span>
+              <span>🧑‍✈️ Tài xế: ${t.driverName || 'Đang phân công'}</span>
+            </div>
+          </div>
+          <div class="trip-mid-col">
+            <span class="badge ${t.availableSeats > 5 ? 'badge-success' : 'badge-warning'}" style="font-size:.78rem;padding:6px 14px;">
+              ${t.availableSeats > 0 ? `Còn ${t.availableSeats} ghế trống` : 'Hết chỗ'}
+            </span>
+            <small style="color:var(--text-muted);font-size:.76rem;line-height:1.45;">
+              ⏱ Giữ QR 30 phút<br>💵 Hỗ trợ trả khi lên xe
+            </small>
+          </div>
+          <div class="trip-price-col">
+            <div>
+              <small style="font-size:.72rem;color:var(--text-muted);display:block;">Giá mỗi ghế</small>
+              <div class="trip-price">${formatVND(t.ticketPrice)}</div>
+            </div>
+            <a class="btn ${t.availableSeats > 0 ? 'btn-accent' : 'btn-outline'} btn-lg" style="width:100%;justify-content:center;" href="${t.availableSeats > 0 ? `/booking.html?tripId=${t.tripId}` : '#'}" ${t.availableSeats <= 0 ? 'onclick="return false;" style="opacity:.5;cursor:not-allowed;"' : ''}>
+              ${t.availableSeats > 0 ? 'Chọn ghế & Đặt vé →' : 'Hết chỗ'}
+            </a>
+          </div>
+        </article>
+      `).join('') || '<div class="card empty-state"><div class="empty-icon">🚌</div><p>Không tìm thấy chuyến xe phù hợp bộ lọc. Hãy nhấn <b>Đặt lại</b> để xem tất cả chuyến.</p></div>';
+    }
+
+    function parseServerMs(str) {
+      if (!str) return 0;
+      const t = new Date(String(str).replace(' ', 'T').replace(/\.\d+$/, '')).getTime();
+      return isNaN(t) ? 0 : t;
+    }
+
+    function startTicketCountdowns() {
+      if (ticketTimerHandle) clearInterval(ticketTimerHandle);
+      const tick = () => {
+        document.querySelectorAll('[data-expires]').forEach(el => {
+          const target = parseServerMs(el.dataset.expires);
+          const diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+          if (diff <= 0) { el.textContent = 'Đã hết hạn'; el.className = 'countdown-pill danger'; }
+          else {
+            const mm = String(Math.floor(diff / 60)).padStart(2, '0');
+            const ss = String(diff % 60).padStart(2, '0');
+            el.textContent = `⏱ Còn ${mm}:${ss}`;
+            el.className = 'countdown-pill' + (diff <= 60 ? ' danger' : (diff <= 300 ? ' warn' : ''));
+          }
+        });
+      };
+      tick();
+      ticketTimerHandle = setInterval(tick, 1000);
+    }
+
+    function loadMyBookings() {
+      fetch('/api/bookings/my?userId=' + me.userId).then(r => r.json()).then(res => {
+        myBookings = res.data || [];
+        document.getElementById('myTicketsGrid').innerHTML = myBookings.map(b => {
+          const isPendingQr = b.status === 'PENDING';
+          const isPobUnpaid = isPendingPayOnBoard(b);
+          const isPaid = b.paymentStatus === 'SUCCESS' && b.status === 'CONFIRMED';
+          const cardCls = (b.status === 'CANCELLED' || b.status === 'EXPIRED') ? 'cancelled' : (isPendingQr ? 'pending' : (isPobUnpaid ? 'pob' : (isPaid ? 'paid' : '')));
+          const canCancel = b.status !== 'CANCELLED' && b.status !== 'EXPIRED';
+          return `
+          <div class="ticket-card ${cardCls}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="color:var(--primary);">${b.bookingCode}</strong>
+              ${paymentBadgeHtml(b)}
+            </div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--primary-deep);">${b.departure} → ${b.destination}</div>
+            <div style="font-size:.82rem;color:var(--text-muted);line-height:1.65;">
+              🕒 ${b.departureTime}<br>
+              💺 Ghế: <b>${b.seats || '—'}</b> · 🚌 ${b.plateNumber || '—'}<br>
+              🧑‍✈️ Tài xế: ${b.driverName || 'Đang phân công'}
+            </div>
+            ${isPendingQr && b.expiresAt ? `<div><span class="countdown-pill" data-expires="${b.expiresAt}">⏱ Đang tính...</span></div>` : ''}
+            <div style="font-size:1.25rem;font-weight:800;color:var(--accent);">${formatVND(b.totalAmount)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${(isPendingQr || isPobUnpaid) ? `<a class="btn btn-primary btn-sm" href="/booking.html?bookingId=${b.bookingId}">${isPendingQr ? '📱 Tiếp tục thanh toán QR' : '📱 Trả QR ngay'}</a>` : ''}
+              ${b.status === 'CONFIRMED' ? `<button class="btn btn-soft btn-sm" onclick="showETicket(${b.bookingId})">🖨️ Vé điện tử</button>` : ''}
+              ${b.status === 'CONFIRMED' ? `<button class="btn btn-outline btn-sm" onclick="openReviewModal(${b.tripId}, '${b.departure} → ${b.destination}')">⭐ Đánh giá</button>` : ''}
+              ${canCancel ? `<button class="btn btn-danger btn-sm" onclick="cancelMyBooking(${b.bookingId})">${isPendingQr ? 'Hủy & trả ghế' : 'Hủy vé'}</button>` : ''}
+            </div>
+          </div>`;
+        }).join('') || '<div class="card empty-state" style="grid-column:1/-1;"><div class="empty-icon">🎫</div><p>Bạn chưa đặt vé nào. Hãy chọn chuyến xe để bắt đầu!</p></div>';
+        startTicketCountdowns();
+      });
+    }
+
+    function showETicket(bid) {
+      const b = myBookings.find(x => x.bookingId === bid);
+      if (!b) return;
+      const qrData = `VXN|TICKET|${b.bookingCode}|T${b.tripId}|S:${b.seats || ''}|${b.paymentProvider || 'QR_DIRECT'}:${b.paymentStatus || 'PENDING'}`;
+      document.getElementById('eTicketBody').innerHTML = `
+        <div style="text-align:center;border-bottom:2px dashed var(--border);padding-bottom:12px;margin-bottom:12px;">
+          <div style="font-size:1rem;font-weight:800;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:8px;"><img src="/logo.svg" style="width:24px;height:24px;border-radius:6px;"> VÉ ĐIỆN TỬ · VÉ XE NHANH</div>
+          <div style="font-size:1.22rem;font-weight:800;margin-top:4px;">${b.bookingCode}</div>
+          <div style="margin-top:6px;">${paymentBadgeHtml(b)}</div>
+        </div>
+        <div style="font-size:.84rem;">
+          <div class="info-kv"><span>Hành khách</span><strong>${b.customerName || me.fullName || me.username}</strong></div>
+          <div class="info-kv"><span>Tuyến xe</span><strong>${b.departure} → ${b.destination}</strong></div>
+          <div class="info-kv"><span>Khởi hành</span><strong>${b.departureTime}</strong></div>
+          <div class="info-kv"><span>Ghế / Xe</span><strong>${b.seats || '—'} · ${b.plateNumber || '—'}</strong></div>
+          <div class="info-kv"><span>Hình thức TT</span><strong>${paymentMethodLabel(b)}</strong></div>
+          <div class="info-kv"><span>Tổng tiền</span><strong style="color:var(--accent);">${formatVND(b.totalAmount)}</strong></div>
+        </div>
+        <div class="qr-box" style="margin-top:12px;padding:12px;">
+          <div id="eTicketQrCanvas"></div>
+          <div class="qr-meta"><strong>QR CHECK-IN: ${b.bookingCode}</strong><br>${isPendingPayOnBoard(b) ? 'Xuất trình mã &amp; thanh toán khi lên xe' : 'Đưa mã QR này cho tài xế khi lên xe'}</div>
+        </div>`;
+      renderQrCode('eTicketQrCanvas', qrData, 152, 'QR check-in ' + b.bookingCode);
+      document.getElementById('modalTicket').style.display = 'flex';
+    }
+
+    function cancelMyBooking(bid) {
+      if (!confirm('Xác nhận hủy đơn vé này và giải phóng ghế ngay lập tức?')) return;
+      fetch('/api/bookings/cancel', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({bookingId:bid, userId:me.userId}) })
+        .then(r => r.json()).then(res => { showToast(res.message, res.status==='SUCCESS'?'success':'error'); loadMyBookings(); loadTrips(); });
+    }
+
+    function openReviewModal(tripId, label) {
+      reviewTripId = tripId; reviewRating = 5;
+      document.getElementById('rvTripLabel').textContent = label;
+      document.getElementById('rvComment').value = '';
+      setStars(5);
+      document.getElementById('modalReview').style.display = 'flex';
+    }
+    function setStars(n) {
+      reviewRating = n;
+      document.querySelectorAll('#starPicker .star-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.s) <= n));
+    }
+    function submitReview() {
+      fetch('/api/reviews', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ userId: me.userId, tripId: reviewTripId, rating: reviewRating, comment: document.getElementById('rvComment').value.trim() })
+      }).then(r => r.json()).then(res => {
+        showToast(res.message, res.status==='SUCCESS'?'success':'error');
+        if (res.status==='SUCCESS') { document.getElementById('modalReview').style.display='none'; loadReviews(); }
+      });
+    }
+    function loadReviews() {
+      fetch('/api/reviews').then(r => r.json()).then(res => {
+        const list = res.data || [];
+        document.getElementById('reviewsList').innerHTML = list.map(rv => `
+          <div style="padding:14px 0;border-bottom:1px solid var(--bg-alt);">
+            <div style="display:flex;justify-content:space-between;"><strong>${rv.customerName}</strong><span style="color:#f59e0b;">${'★'.repeat(rv.rating)}${'☆'.repeat(5-rv.rating)}</span></div>
+            <small style="color:var(--primary);font-weight:600;">${rv.route}</small>
+            <p style="margin-top:4px;font-size:.88rem;color:var(--text-secondary);">${rv.comment||'(Không có nhận xét)'}</p>
+          </div>`).join('') || '<div class="empty-state">Chưa có đánh giá nào.</div>';
+      });
+    }
+
+    function loadChatContacts() {
+      fetch('/api/chat/contacts').then(r => r.json()).then(res => {
+        chatContacts = (res.data || []).filter(u => u.userId !== me.userId && (u.role === 'ADMIN' || u.role === 'DRIVER'));
+        const sel = document.getElementById('custChatTarget');
+        sel.innerHTML = chatContacts.map(u => `<option value="${u.userId}" data-user="${u.username}" data-role="${u.role}" data-name="${u.fullName}">[${u.role === 'ADMIN' ? 'Tổng đài' : 'Tài xế'}] ${u.fullName}</option>`).join('') || '<option value="">Không có liên hệ</option>';
+        loadSupportChat();
+      });
+    }
+    function loadSupportChat() {
+      const targetId = document.getElementById('custChatTarget').value;
+      if (!targetId) {
+        document.getElementById('custChatLog').innerHTML = '<div class="empty-state">Chưa có tài khoản hỗ trợ trực tuyến.</div>';
+        return;
+      }
+      fetch(`/api/chat/history?userId=${me.userId}&receiverId=${targetId}&tripId=0`).then(r => r.json()).then(res => {
+        const msgs = res.data || [];
+        document.getElementById('custChatLog').innerHTML = msgs.map(m =>
+          `<div class="msg-bubble ${m.senderId===me.userId?'msg-me':'msg-other'}"><div>${m.content}</div><small style="opacity:.7;font-size:.66rem;">${m.sentAt||''}</small></div>`
+        ).join('') || '<div class="empty-state">Hãy gửi tin nhắn nếu bạn cần hỗ trợ!</div>';
+      });
+    }
+    function sendSupportMsg() {
+      const content = document.getElementById('custChatInput').value.trim();
+      const targetId = Number(document.getElementById('custChatTarget').value);
+      if (!content || !targetId) return;
+      fetch('/api/chat/send', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ senderId: me.userId, receiverId: targetId, tripId: 0, content })
+      }).then(() => { document.getElementById('custChatInput').value=''; loadSupportChat(); });
+    }
+    function callSupportTarget() {
+      const sel = document.getElementById('custChatTarget');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      initiateVoiceCall(opt.dataset.user, opt.dataset.name, opt.dataset.role);
+    }
+
+    populateSuggestionsFromDb();
+    loadTrips();
+    const initialTab = new URLSearchParams(window.location.search).get('tab');
+    if (initialTab && ['tickets', 'reviews', 'support'].includes(initialTab)) {
+      switchView(initialTab);
+    }
+  </script>
+</body>
+</html>

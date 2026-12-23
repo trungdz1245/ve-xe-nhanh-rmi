@@ -1,0 +1,116 @@
+@startuml use_case_diagram
+!pragma layout smetana
+left to right direction
+title Bieu Do Ca Su Dung (Use Case Diagram)\nHe Thong Quan Ly va Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam usecase {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+actor "Khach Hang\n(Customer)" as Customer
+actor "Tai Xe\n(Driver)" as Driver
+actor "Quan Tri Vien\n(Admin)" as Admin
+actor "He Thong\n(System)" as System
+actor "VNPay\nSandbox" as VNPay
+
+rectangle "He Thong Quan Ly va Dat Ve Xe Khach" {
+
+    usecase "Dang ky tai khoan" as UC_REG
+    usecase "Dang nhap" as UC_LOGIN
+    usecase "Dang xuat" as UC_LOGOUT
+    usecase "Doi mat khau" as UC_CHPWD
+    usecase "Xac thuc Token" as UC_AUTH
+
+    usecase "Tra cuu chuyen xe" as UC_SEARCH
+    usecase "Xem chi tiet chuyen" as UC_TRIP_DET
+    usecase "Xem so do ghe" as UC_SEATMAP
+    usecase "Giu ghe" as UC_HOLD
+    usecase "Giai phong ghe" as UC_RELEASE
+    usecase "Dat ve" as UC_BOOK
+    usecase "Thanh toan" as UC_PAY
+    usecase "Huy ve" as UC_CANCEL
+    usecase "Xem lich su dat ve" as UC_HISTORY
+    usecase "Danh gia chuyen xe" as UC_REVIEW
+
+    usecase "Xem chuyen phan cong" as UC_DRV_TRIPS
+    usecase "Xem danh sach hanh khach" as UC_DRV_PASS
+    usecase "Cap nhat trang thai chuyen" as UC_DRV_STATUS
+    usecase "Diem danh hanh khach" as UC_DRV_BOARD
+    usecase "Bao cao su co" as UC_DRV_INC
+
+    usecase "Xem Dashboard" as UC_DASH
+    usecase "Quan ly nguoi dung" as UC_USER_MGT
+    usecase "Quan ly xe khach" as UC_BUS_MGT
+    usecase "Quan ly tuyen duong" as UC_ROUTE_MGT
+    usecase "Quan ly chuyen xe" as UC_TRIP_MGT
+    usecase "Phan cong tai xe" as UC_ASSIGN
+    usecase "Xem danh sach dat ve" as UC_BOOK_LIST
+    usecase "Xem danh sach thanh toan" as UC_PAY_LIST
+    usecase "Phat thong bao" as UC_NOTIF
+
+    usecase "Nhan tin (Chat)" as UC_CHAT
+    usecase "Goi thoai (VoIP)" as UC_CALL
+    usecase "Nhan thong bao" as UC_RCV_NOTIF
+
+    usecase "Giai phong ghe het han" as UC_EXPIRE
+}
+
+Customer --> UC_REG
+Customer --> UC_LOGIN
+Customer --> UC_LOGOUT
+Customer --> UC_CHPWD
+Customer --> UC_SEARCH
+Customer --> UC_TRIP_DET
+Customer --> UC_SEATMAP
+Customer --> UC_HOLD
+Customer --> UC_RELEASE
+Customer --> UC_BOOK
+Customer --> UC_PAY
+Customer --> UC_CANCEL
+Customer --> UC_HISTORY
+Customer --> UC_REVIEW
+Customer --> UC_CHAT
+Customer --> UC_CALL
+Customer --> UC_RCV_NOTIF
+
+Driver --> UC_LOGIN
+Driver --> UC_LOGOUT
+Driver --> UC_DRV_TRIPS
+Driver --> UC_DRV_PASS
+Driver --> UC_DRV_STATUS
+Driver --> UC_DRV_BOARD
+Driver --> UC_DRV_INC
+Driver --> UC_CHAT
+Driver --> UC_CALL
+Driver --> UC_RCV_NOTIF
+
+Admin --> UC_LOGIN
+Admin --> UC_LOGOUT
+Admin --> UC_DASH
+Admin --> UC_USER_MGT
+Admin --> UC_BUS_MGT
+Admin --> UC_ROUTE_MGT
+Admin --> UC_TRIP_MGT
+Admin --> UC_ASSIGN
+Admin --> UC_BOOK_LIST
+Admin --> UC_PAY_LIST
+Admin --> UC_NOTIF
+Admin --> UC_CHAT
+
+UC_HOLD ..> UC_AUTH : <<include>>
+UC_BOOK ..> UC_AUTH : <<include>>
+UC_BOOK ..> UC_HOLD : <<include>>
+UC_PAY ..> UC_AUTH : <<include>>
+UC_CANCEL ..> UC_AUTH : <<include>>
+UC_DRV_STATUS ..> UC_AUTH : <<include>>
+UC_DASH ..> UC_AUTH : <<include>>
+
+UC_TRIP_DET ..> UC_SEARCH : <<extend>>
+UC_SEATMAP ..> UC_TRIP_DET : <<extend>>
+UC_ASSIGN ..> UC_TRIP_MGT : <<extend>>
+
+System --> UC_EXPIRE
+VNPay <-- UC_PAY : <<external>>
+
+@enduml

@@ -1,0 +1,113 @@
+@startuml interaction_overview_diagram
+!pragma layout smetana
+title Bieu Do Tong Quan Tuong Tac (Interaction Overview Diagram)\nQuy Trinh Tong The Su Dung He Thong Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam activity {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+start
+
+:ref: **sd Dang Nhap**
+Xac thuc tai khoan (AUTH_LOGIN)
+Session Token duoc tao;
+
+if (Dang nhap thanh cong?) then ([co])
+
+    if (Role?) then ([CUSTOMER])
+
+        :ref: **sd Tra Cuu Chuyen Xe**
+        searchTrips(departure, destination, date);
+
+        if (Co chuyen phu hop?) then ([co])
+
+            :ref: **sd Xem So Do Ghe**
+            getSeatMap(tripId);
+
+            :ref: **sd Giu Ghe**
+            holdSeats(tripId, seatIds)
+            HELD (5 phut);
+
+            if (Giu ghe thanh cong?) then ([co])
+
+                :ref: **sd Dat Ve**
+                createBooking(custId, tripId, seatIds)
+                BookingDTO (PENDING);
+
+                :ref: **sd Thanh Toan**
+                createPayment(bookingId)
+                PaymentDTO;
+
+                if (Thanh toan thanh cong?) then ([SUCCESS])
+                    :ref: **sd Xac Nhan**
+                    confirmPayment()
+                    Booking = CONFIRMED;
+                else ([FAILED])
+                    :Thanh toan that bai;
+                endif
+            else ([khong])
+                :Ghe khong kha dung;
+            endif
+        else ([khong])
+            :Khong tim thay chuyen;
+        endif
+
+        fork
+            :ref: **sd Chat**
+            sendMessage() / getHistory();
+        fork again
+            :ref: **sd Thong Bao**
+            getNotifications();
+        fork again
+            :ref: **sd Lich Su Dat Ve**
+            getBookingHistory();
+        end fork
+
+    elseif ([DRIVER])
+        :ref: **sd Xem Chuyen Phan Cong**
+        getDriverTrips(driverId);
+
+        :ref: **sd Cap Nhat Trang Thai**
+        updateTripStatus()
+        SCHEDULED -> PREPARING -> DEPARTED
+        -> ARRIVED -> COMPLETED;
+
+        fork
+            :ref: **sd Diem Danh**
+            updateBoarding(detailId);
+        fork again
+            :ref: **sd Bao Cao Su Co**
+            reportIncident(tripId, description);
+        end fork
+
+    else ([ADMIN])
+        :ref: **sd Dashboard**
+        getDashboardStats();
+
+        fork
+            :ref: **sd Quan Ly Nguoi Dung**
+            getAllUsers() / updateUser() / lockUser();
+        fork again
+            :ref: **sd Quan Ly Xe va Tuyen**
+            getAllBuses() / createBus()
+            getAllRoutes() / createRoute();
+        fork again
+            :ref: **sd Quan Ly Chuyen Xe**
+            getAllTrips() / createTrip()
+            cancelTrip() / assignDriver();
+        fork again
+            :ref: **sd Phat Thong Bao**
+            sendNotification(title, content);
+        end fork
+    endif
+
+    :ref: **sd Dang Xuat**
+    AUTH_LOGOUT -> removeSession();
+else ([khong])
+    :Hien thi loi xac thuc;
+endif
+
+stop
+
+@enduml

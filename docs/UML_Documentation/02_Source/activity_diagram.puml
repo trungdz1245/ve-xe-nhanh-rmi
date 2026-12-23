@@ -1,0 +1,95 @@
+@startuml activity_diagram
+!pragma layout smetana
+title Bieu Do Hoat Dong (Activity Diagram)\nQuy Trinh Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam activity {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+|Khach Hang|
+start
+
+:Dang nhap he thong;
+|Server|
+:Xac thuc tai khoan (BCrypt);
+
+if (Xac thuc thanh cong?) then ([co])
+    |Server|
+    :Tao Session Token (UUID);
+    :Tra ve UserDTO + Token;
+    |Khach Hang|
+    :Nhap thong tin tim kiem\n(diem di, diem den, ngay);
+    |Server|
+    :Truy van chuyen xe\n(TripRepository.findTrips);
+    :Tra ve danh sach TripDTO;
+    |Khach Hang|
+
+    if (Co chuyen phu hop?) then ([co])
+        :Chon chuyen xe;
+        |Server|
+        :Tra ve chi tiet chuyen\nva so do ghe (SeatDTO list);
+        |Khach Hang|
+        :Chon ghe ngoi;
+
+        |Server|
+        fork
+            :Kiem tra trang thai ghe\n(trip_seat_status);
+        fork again
+            :Kiem tra ghe chua bi giu/dat;
+        end fork
+
+        if (Ghe con trong?) then ([AVAILABLE])
+            :Giu ghe (HOLD)\nhold_expires_at = NOW + 5 phut;
+            :Cap nhat trip_seat_status = HELD;
+            :Broadcast EVENT_SEAT_STATUS_CHANGED;
+            |Khach Hang|
+            :Xac nhan dat ve;
+
+            |Server|
+            :Tao Booking (PENDING)\nTao BookingDetail;
+            :Cap nhat trip_seat_status = BOOKED;
+            :Tra ve BookingDTO;
+
+            |Khach Hang|
+            :Chon thanh toan;
+
+            |Server|
+            :Tao Payment (PENDING)\nSinh ma giao dich VNPay;
+            :Tra ve PaymentDTO + paymentUrl;
+
+            |VNPay Sandbox|
+            :Xu ly thanh toan mo phong;
+
+            if (Thanh toan thanh cong?) then ([SUCCESS])
+                |Server|
+                :Cap nhat Payment = SUCCESS;
+                :Cap nhat Booking = CONFIRMED;
+                :Broadcast EVENT_PAYMENT_SUCCESS;
+                |Khach Hang|
+                :Hien thi "Dat ve thanh cong!";
+            else ([FAILED])
+                |Server|
+                :Cap nhat Payment = FAILED;
+                |Khach Hang|
+                :Hien thi "Thanh toan that bai";
+            endif
+        else ([HELD/BOOKED])
+            |Server|
+            :Tra ve loi SEAT_UNAVAILABLE;
+            |Khach Hang|
+            :Hien thi "Ghe da co nguoi giu/dat";
+        endif
+    else ([khong])
+        :Hien thi "Khong co chuyen xe phu hop";
+    endif
+else ([khong])
+    |Server|
+    :Tra ve loi UNAUTHORIZED;
+    |Khach Hang|
+    :Hien thi "Sai tai khoan/mat khau";
+endif
+
+stop
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml timing_diagram
+title Bieu Do Thoi Gian (Timing Diagram)\nVong doi trang thai Ghe va Booking trong quy trinh dat ve
+skinparam backgroundColor white
+
+concise "Trang thai Ghe\n(SeatStatus)" as Seat
+concise "Trang thai Booking\n(BookingStatus)" as Booking
+concise "Trang thai Payment\n(PaymentStatus)" as Payment
+
+@0
+Seat is AVAILABLE
+Booking is {-}
+Payment is {-}
+
+@100
+Seat is HELD
+note bottom of Seat : Customer giu ghe\nholdSeats()
+
+@200
+Seat is BOOKED
+Booking is PENDING
+note bottom of Booking : createBooking()
+
+@300
+Payment is PENDING
+note bottom of Payment : createPayment()
+
+@400
+Payment is SUCCESS
+Booking is CONFIRMED
+note bottom of Booking : confirmPayment()\nThanh toan thanh cong
+
+@500
+Seat is BOOKED
+Booking is CONFIRMED
+
+@enduml

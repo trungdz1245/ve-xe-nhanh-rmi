@@ -1,0 +1,59 @@
+@startuml composite_structure_diagram
+!pragma layout smetana
+title Bieu Do Cau Truc Hop Thanh (Composite Structure Diagram)\nCau truc ben trong cua ServerMain
+skinparam backgroundColor white
+skinparam padding 12
+
+component "ServerMain" as SM {
+    port "TCP Port 8888" as p8888
+    port "UDP Port 8889" as p8889
+
+    component "ClientHandler\nThread Pool" as CHTP {
+        [ClientHandler #1] as CH1
+        [ClientHandler #2] as CH2
+        [ClientHandler #N] as CHN
+    }
+
+    component "AudioRelayServer" as ARS {
+        [UDP DatagramSocket] as UDS
+        [clientEndpoints : Map] as CEP
+    }
+
+    component "SeatExpirationScheduler" as SES {
+        [Timer Loop (2s)] as TL
+    }
+
+    component "Service Layer" as SL {
+        [AuthService] as AS
+        [CustomerService] as CS
+        [AdminService] as ADS
+        [DriverService] as DS
+        [ChatService] as CHS
+    }
+
+    component "Network Infrastructure" as NI {
+        [ClientManager] as CLMG
+        [SessionManager] as SMGR
+    }
+
+    p8888 --> CHTP : accept()
+    p8889 --> ARS : receive()
+
+    CH1 --> SL : handleRequest()
+    CH2 --> SL : handleRequest()
+    CHN --> SL : handleRequest()
+
+    CH1 --> NI : register/auth
+    CH2 --> NI : register/auth
+
+    SES --> CLMG : broadcastEvent\n(seat released)
+    SL --> CLMG : broadcastEvent
+}
+
+component "DatabaseConnection" as DBC
+component "MySQL" as DB
+
+SM --> DBC : queries
+DBC --> DB : JDBC
+
+@enduml

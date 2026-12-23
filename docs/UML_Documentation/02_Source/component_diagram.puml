@@ -1,0 +1,126 @@
+@startuml component_diagram
+!pragma layout smetana
+title Bieu Do Thanh Phan (Component Diagram)\nHe Thong Quan Ly va Dat Ve Xe Khach
+skinparam backgroundColor white
+skinparam component {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+package "Client Tier" #E8FFE8 {
+    [Java Swing Desktop Client] as SwingClient
+    [Web Browser (HTML/JS/CSS)] as WebClient
+    [RMI Client] as RmiClient
+}
+
+package "Server Tier" #E8E8FF {
+    package "Presentation Layer" {
+        [Spring Boot REST Controllers] as RestCtrl
+        [Static Web Resources] as WebRes
+    }
+    
+    package "Network Layer" {
+        [TCP Socket Server\n(Port 8888)] as TCPServer
+        [UDP Audio Relay\n(Port 8889)] as UDPServer
+        [RMI Server\n(Port 1099)] as RmiServer
+        [Client Manager] as CM
+        [Session Manager] as SM
+    }
+
+    package "Business Logic Layer" {
+        [AuthService] as Auth
+        [CustomerService] as CustSvc
+        [AdminService] as AdminSvc
+        [DriverService] as DrvSvc
+        [ChatService] as ChatSvc
+    }
+
+    package "Payment Layer" {
+        interface "PaymentGateway" as PGI
+        [MockVNPayService] as VNPay
+    }
+
+    package "Data Access Layer" {
+        [UserRepository] as UserRepo
+        [TripRepository] as TripRepo
+        [BookingRepository] as BookRepo
+        [SeatRepository] as SeatRepo
+        [BusRepository] as BusRepo
+        [RouteRepository] as RouteRepo
+        [PaymentRepository] as PayRepo
+        [MessageRepository] as MsgRepo
+        [NotificationRepository] as NotifRepo
+        [IncidentRepository] as IncRepo
+    }
+
+    package "Infrastructure" {
+        [DatabaseConnection] as DBConn
+        [TransactionManager] as TxMgr
+        [DatabaseConfig] as DBCfg
+        [SeatExpirationScheduler] as Scheduler
+    }
+}
+
+package "Data Tier" #FFE8E8 {
+    database "MySQL 8.0\nbus_booking" as MySQL
+}
+
+SwingClient --> TCPServer : TCP Socket\n(JSON over TCP)
+SwingClient --> UDPServer : UDP Audio
+WebClient --> RestCtrl : HTTP/REST
+RmiClient --> RmiServer : Java RMI\n(JRMP)
+
+RestCtrl --> Auth
+RestCtrl --> CustSvc
+RestCtrl --> AdminSvc
+
+TCPServer --> CM
+TCPServer --> SM
+TCPServer --> Auth
+TCPServer --> CustSvc
+TCPServer --> AdminSvc
+TCPServer --> DrvSvc
+TCPServer --> ChatSvc
+
+RmiServer --> Auth
+RmiServer --> CustSvc
+RmiServer --> AdminSvc
+
+VNPay ..|> PGI
+CustSvc --> PGI
+
+Auth --> UserRepo
+CustSvc --> TripRepo
+CustSvc --> SeatRepo
+CustSvc --> BookRepo
+CustSvc --> PayRepo
+AdminSvc --> UserRepo
+AdminSvc --> BusRepo
+AdminSvc --> RouteRepo
+AdminSvc --> TripRepo
+AdminSvc --> BookRepo
+AdminSvc --> PayRepo
+DrvSvc --> TripRepo
+DrvSvc --> BookRepo
+DrvSvc --> IncRepo
+ChatSvc --> MsgRepo
+ChatSvc --> NotifRepo
+
+UserRepo --> DBConn
+TripRepo --> DBConn
+BookRepo --> DBConn
+SeatRepo --> DBConn
+BusRepo --> DBConn
+RouteRepo --> DBConn
+PayRepo --> DBConn
+MsgRepo --> DBConn
+NotifRepo --> DBConn
+IncRepo --> DBConn
+
+DBConn --> DBCfg
+DBConn --> MySQL
+TxMgr --> DBConn
+Scheduler --> DBConn
+Scheduler --> CM : broadcast events
+
+@enduml

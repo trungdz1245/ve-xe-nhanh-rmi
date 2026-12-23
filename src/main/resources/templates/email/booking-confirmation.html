@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác nhận đặt vé thành công – Vé xe nhanh</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f7;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f7;padding:32px 12px;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(12,45,72,.10);border:1px solid #d8e2e9;">
+
+      <!-- HEADER -->
+      <tr>
+        <td style="background:linear-gradient(135deg,#072034 0%,#0c3552 52%,#0d9488 100%);padding:30px 32px;text-align:center;">
+          <div style="font-size:30px;margin-bottom:6px;">🚌</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:800;letter-spacing:-.3px;">Vé xe nhanh</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,.86);font-size:13px;">Hệ thống đặt vé xe khách trực tuyến</p>
+        </td>
+      </tr>
+
+      <!-- SUCCESS BADGE -->
+      <tr>
+        <td style="padding:28px 32px 0;text-align:center;">
+          <div th:if="${!isPayOnBoard}" style="display:inline-block;background:#d1fae5;color:#047857;border-radius:999px;padding:8px 20px;font-size:13px;font-weight:700;">
+            ✅ Đặt vé &amp; thanh toán thành công
+          </div>
+          <div th:if="${isPayOnBoard}" style="display:inline-block;background:#fef3c7;color:#b45309;border-radius:999px;padding:8px 20px;font-size:13px;font-weight:700;">
+            💵 Đặt vé thành công – Thanh toán khi lên xe
+          </div>
+          <h2 style="margin:14px 0 6px;font-size:22px;color:#0c2d48;font-weight:800;">Cảm ơn bạn đã đặt vé!</h2>
+          <p th:if="${!isPayOnBoard}" style="margin:0;color:#5c7287;font-size:14px;">Vé điện tử của bạn đã được xác nhận và thanh toán hoàn tất.</p>
+          <p th:if="${isPayOnBoard}" style="margin:0;color:#5c7287;font-size:14px;">Ghế của bạn đã được giữ chắc chắn. Vui lòng xuất trình mã vé và thanh toán trực tiếp khi lên xe.</p>
+        </td>
+      </tr>
+
+      <!-- BOOKING CODE -->
+      <tr>
+        <td style="padding:22px 32px;">
+          <div style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:18px;text-align:center;">
+            <div style="font-size:11px;color:#0f766e;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Mã đặt vé</div>
+            <div style="font-size:26px;font-weight:900;color:#0c2d48;letter-spacing:2px;" th:text="${booking.bookingCode}">VWN-20261220-ABCD1234</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- TRIP INFO -->
+      <tr>
+        <td style="padding:0 32px 22px;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafb;border-radius:12px;border:1px solid #d8e2e9;">
+            <tr>
+              <td style="padding:16px 20px;border-bottom:1px solid #d8e2e9;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Hành trình</div>
+                <div style="font-size:17px;font-weight:800;color:#0c2d48;">
+                  <span th:text="${booking.departure}">Hà Nội</span>
+                  <span style="color:#0d9488;margin:0 8px;">→</span>
+                  <span th:text="${booking.destination}">Đà Nẵng</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding:14px 20px;border-right:1px solid #d8e2e9;width:50%;">
+                      <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Khởi hành</div>
+                      <div style="font-size:14px;font-weight:700;color:#0f2137;" th:text="${booking.departureTime}">2026-12-21 19:00:00</div>
+                    </td>
+                    <td style="padding:14px 20px;width:50%;">
+                      <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Biển số xe</div>
+                      <div style="font-size:14px;font-weight:700;color:#0f2137;" th:text="${booking.plateNumber}">29B-888.88</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:14px 20px;border-top:1px solid #d8e2e9;border-right:1px solid #d8e2e9;width:50%;">
+                      <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Ghế đã đặt</div>
+                      <div style="font-size:15px;font-weight:800;color:#ea580c;" th:text="${booking.seats ?: '—'}">A02</div>
+                    </td>
+                    <td style="padding:14px 20px;border-top:1px solid #d8e2e9;width:50%;">
+                      <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Hình thức thanh toán</div>
+                      <div style="font-size:14px;font-weight:700;color:#0f2137;" th:text="${paymentMethodText}">Thanh toán trực tiếp QR</div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- PAYMENT INFO -->
+      <tr>
+        <td style="padding:0 32px 24px;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#0c2d48;border-radius:12px;padding:18px 22px;">
+            <tr>
+              <td>
+                <div style="color:#94a3b8;font-size:12px;font-weight:600;">Trạng thái thanh toán</div>
+                <div th:style="${isPayOnBoard} ? 'color:#fbbf24;font-size:14px;font-weight:800;margin-top:4px;' : 'color:#34d399;font-size:14px;font-weight:800;margin-top:4px;'"
+                     th:text="${paymentStatusText}">✓ Đã thanh toán thành công</div>
+              </td>
+              <td align="right">
+                <div style="color:#94a3b8;font-size:12px;font-weight:600;">Tổng tiền</div>
+                <div style="color:#ffffff;font-size:21px;font-weight:900;margin-top:4px;" th:text="${totalAmountFormatted}">350.000 ₫</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- CTA -->
+      <tr>
+        <td style="padding:0 32px 28px;text-align:center;">
+          <a th:href="${baseUrl + '/customer.html?tab=tickets'}"
+             style="display:inline-block;background:linear-gradient(135deg,#f97316,#ea580c);color:#ffffff;text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:700;">
+            Mở vé điện tử QR →
+          </a>
+        </td>
+      </tr>
+
+      <!-- FOOTER -->
+      <tr>
+        <td style="background:#f8fafb;padding:18px 32px;text-align:center;border-top:1px solid #d8e2e9;">
+          <p style="margin:0;color:#64748b;font-size:12px;line-height:1.6;">
+            Email này được gửi tự động từ <strong>Vé xe nhanh</strong> tới <span th:text="${customerEmail}">khachhang@gmail.com</span>.<br>
+            Vui lòng có mặt tại điểm đón trước giờ khởi hành ít nhất 15 phút.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

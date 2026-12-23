@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head><meta charset="UTF-8"><title>Xác nhận đổi vé</title></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 0;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);">
+
+      <tr>
+        <td style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:28px 32px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:6px;">🚍</div>
+          <h1 style="margin:0;color:#fff;font-size:20px;font-weight:800;">Vé xe nhanh</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,.8);font-size:13px;">Hệ thống đặt vé xe khách trực tuyến</p>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:28px 32px 0;text-align:center;">
+          <div style="display:inline-block;background:#fef3c7;color:#b45309;border-radius:99px;padding:8px 20px;font-size:13px;font-weight:700;">
+            🔄 Đổi vé thành công
+          </div>
+          <h2 style="margin:14px 0 4px;font-size:20px;color:#0f172a;font-weight:800;">Xác nhận đổi vé</h2>
+          <p style="margin:0;color:#64748b;font-size:14px;">Vé xe của bạn đã được đổi thành công.</p>
+        </td>
+      </tr>
+
+      <!-- VÉ CŨ -->
+      <tr>
+        <td style="padding:20px 32px 8px;">
+          <div style="font-size:12px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Vé cũ (đã hủy)</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;opacity:.75;">
+            <div style="text-decoration:line-through;color:#6b7280;">
+              <b th:text="${oldBooking.bookingCode}">BKG-OLD</b> —
+              <span th:text="${oldBooking.departure}">Hà Nội</span> →
+              <span th:text="${oldBooking.destination}">Đà Nẵng</span>
+              | Ghế: <span th:text="${oldBooking.seats}">A02</span>
+              | <span th:text="${oldBooking.departureTime}">19:00</span>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- MŨI TÊN ĐỔI -->
+      <tr><td style="padding:4px 32px;text-align:center;font-size:20px;color:#2563eb;">↓</td></tr>
+
+      <!-- VÉ MỚI -->
+      <tr>
+        <td style="padding:0 32px 20px;">
+          <div style="font-size:12px;color:#15803d;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Vé mới (đã xác nhận)</div>
+          <div style="background:#dcfce7;border:1.5px solid #86efac;border-radius:10px;padding:16px 18px;">
+            <div style="font-size:17px;font-weight:800;color:#14532d;margin-bottom:6px;" th:text="${newBooking.bookingCode}">BKG-NEW</div>
+            <div style="color:#166534;font-size:13px;">
+              <b th:text="${newBooking.departure}">Hà Nội</b>
+              <span style="margin:0 6px;">→</span>
+              <b th:text="${newBooking.destination}">Đà Nẵng</b>
+              | Ghế: <b th:text="${newBooking.seats}">A05</b>
+              | <span th:text="${newBooking.departureTime}">21:00</span>
+            </div>
+            <div style="color:#166534;font-size:13px;margin-top:4px;">
+              Xe: <span th:text="${newBooking.plateNumber}">29B-888.88</span>
+              | Tài xế: <span th:text="${newBooking.driverName ?: 'Đang phân công'}">—</span>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- CHÊNH LỆCH GIÁ -->
+      <tr th:if="${isExtraPay or isRefund}">
+        <td style="padding:0 32px 20px;">
+          <div th:if="${isExtraPay}"
+               style="background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:12px 18px;text-align:center;">
+            <span style="color:#92400e;font-size:13px;font-weight:700;">
+              💳 Phụ thu chênh lệch giá vé: <span th:text="${priceDiffFormatted}">0 ₫</span>
+            </span>
+          </div>
+          <div th:if="${isRefund}"
+               style="background:#dcfce7;border:1px solid #86efac;border-radius:10px;padding:12px 18px;text-align:center;">
+            <span style="color:#14532d;font-size:13px;font-weight:700;">
+              💚 Hoàn trả chênh lệch: <span th:text="${priceDiffFormatted}">0 ₫</span>
+            </span>
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:0 32px 28px;text-align:center;">
+          <a th:href="${baseUrl + '/customer.html'}"
+             style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:11px 24px;border-radius:9px;font-size:14px;font-weight:700;">
+            Xem vé mới →
+          </a>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="background:#f8fafc;padding:16px 32px;text-align:center;border-top:1px solid #e2e8f0;">
+          <p style="margin:0;color:#94a3b8;font-size:12px;">
+            Email tự động từ Vé xe nhanh – Vui lòng không trả lời.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

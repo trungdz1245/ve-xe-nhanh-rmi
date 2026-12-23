@@ -1,0 +1,60 @@
+@startuml profile_diagram
+!pragma layout smetana
+title Bieu Do Ho So (Profile Diagram)\nUML Profile cho He Thong Dat Ve Xe Khach
+skinparam backgroundColor white
+
+package "<<profile>> BusTicketBookingProfile" {
+
+    class "<<metaclass>>\nClass" as MC
+
+    class "<<stereotype>>\nDTO" as sDTO {
+        serialVersionUID : long
+    }
+    
+    class "<<stereotype>>\nRepository" as sRepo {
+        dataSource : String
+    }
+    
+    class "<<stereotype>>\nService" as sSvc {
+        transactional : boolean
+    }
+    
+    class "<<stereotype>>\nController" as sCtrl {
+        basePath : String
+    }
+    
+    class "<<stereotype>>\nRemoteService" as sRmi {
+        registryPort : int
+        serviceName : String
+    }
+    
+    class "<<stereotype>>\nSocketHandler" as sSH {
+        protocol : String
+        port : int
+    }
+    
+    class "<<stereotype>>\nScheduler" as sSched {
+        intervalMs : int
+    }
+
+    MC <|-- sDTO : <<extension>>
+    MC <|-- sRepo : <<extension>>
+    MC <|-- sSvc : <<extension>>
+    MC <|-- sCtrl : <<extension>>
+    MC <|-- sRmi : <<extension>>
+    MC <|-- sSH : <<extension>>
+    MC <|-- sSched : <<extension>>
+}
+
+note right of sDTO
+    Applies to: UserDTO, BookingDTO, 
+    TripDTO, SeatDTO, RouteDTO, etc.
+end note
+
+note right of sRmi
+    Applies to: BusBookingRmiServiceImpl
+    registryPort = 1099
+    serviceName = "BusBookingRmiService"
+end note
+
+@enduml

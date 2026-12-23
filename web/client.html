@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Màn hình IP &amp; Hoạt động | Vé xe nhanh</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .shell { max-width: 1480px; width: 100%; margin: 0 auto; padding: 0 clamp(18px, 2.8vw, 44px); }
+
+    /* Balanced 2-Column Hero IP Banner */
+    .ip-hero {
+      background:
+        radial-gradient(circle at 86% 18%, rgba(249,115,22,.32), transparent 40%),
+        radial-gradient(circle at 12% 88%, rgba(20,184,166,.38), transparent 48%),
+        linear-gradient(135deg, #072034 0%, #0c3552 54%, #0f766e 100%);
+      color: #fff;
+      padding: 28px 0 32px;
+    }
+    .ip-banner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 28px;
+    }
+    .ip-label {
+      font-size: .76rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-weight: 700;
+      color: rgba(255,255,255,.82);
+      margin-bottom: 6px;
+    }
+    .ip-display-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .ip-big-value {
+      font-family: Consolas, Monaco, monospace;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1.05;
+      color: #fff;
+    }
+    .ip-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,.18);
+      border: 1.5px solid rgba(255,255,255,.42);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: var(--transition);
+    }
+    .ip-copy-btn:hover:not(:disabled) { background: rgba(255,255,255,.3); transform: translateY(-1px); }
+    .ip-copy-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .ip-hint { margin-top: 8px; font-size: .88rem; color: rgba(241,245,249,.92); max-width: 620px; }
+
+    /* Real OS Network Adapter Chips (click any IP to copy) */
+    .if-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .if-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3);
+      font-size: .78rem; color: #f8fafc; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: var(--transition);
+    }
+    .if-chip:hover { background: rgba(255,255,255,.26); transform: translateY(-1px); }
+    .if-chip strong { font-family: Consolas, Monaco, monospace; font-weight: 800; color: #fff; }
+    .if-chip.physical { background: rgba(16,185,129,.28); border-color: #6ee7b7; }
+    .if-chip.vpn { background: rgba(249,115,22,.26); border-color: #fdba74; }
+    .if-chip.virtual { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.34); color: #e2e8f0; }
+
+    /* Fixed 2x2 or 4-in-row Status Pills strictly on the right */
+    .port-stack {
+      display: grid;
+      grid-template-columns: repeat(2, 128px);
+      gap: 10px;
+    }
+    .port-pill {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.28);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .port-pill small { display: block; font-size: .68rem; color: rgba(255,255,255,.86); font-weight: 700; letter-spacing: .06em; }
+    .port-pill strong { display: block; font-family: Consolas, Monaco, monospace; font-size: 1.22rem; font-weight: 800; margin-top: 2px; color: #fff; }
+    .port-pill.ok { border-color: #6ee7b7; background: rgba(16,185,129,.24); }
+    .port-pill.err { border-color: #fda4af; background: rgba(244,63,94,.28); }
+
+    /* Main Workspace Grid */
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 20px;
+      margin: 22px 0 42px;
+      align-items: start;
+    }
+    .monitor-card {
+      padding: 20px 22px;
+    }
+    .monitor-card .card-title {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+    }
+
+    /* Sidebar */
+    .sub-kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sub-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .sub-kpi small { font-size: .68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+    .sub-kpi strong { display: block; font-size: 1.45rem; color: var(--primary-deep); font-weight: 800; margin-top: 2px; line-height: 1.15; }
+
+    .peer-strip {
+      font-size: .78rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .machine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .machine-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: var(--transition);
+    }
+    .machine-item:hover { border-color: var(--primary-border); background: #f0fdfa; }
+    .machine-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .machine-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .m-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,.2);
+      flex-shrink: 0;
+    }
+    .m-ip {
+      font-family: Consolas, Monaco, monospace;
+      font-size: .88rem;
+      font-weight: 800;
+      color: var(--primary-deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .m-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .75rem;
+      color: var(--text-muted);
+      padding-left: 16px;
+    }
+    .m-meta span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Realtime Log Toolbar (strict same height, split left/right) */
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .action-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .m-tab {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+    }
+    .m-tab:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .m-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ctrl-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: .79rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.22);
+      margin-right: 8px; animation: pulseLive 1.8s infinite;
+    }
+    .live-dot.paused { background: #94a3b8; box-shadow: none; animation: none; }
+    @keyframes pulseLive { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    /* Spacious Activity Log Table */
+    .log-scroll {
+      max-height: 492px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .log-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    .log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #edf2f6;
+      color: #475569;
+      font-size: .71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .log-table tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+      font-size: .84rem;
+    }
+    .log-table tbody tr:last-child td { border-bottom: none; }
+    .log-table tbody tr:hover { background: #f8fafc; }
+    .nowrap { white-space: nowrap; }
+    .log-time { font-family: Consolas, Monaco, monospace; font-size: .79rem; color: var(--text-muted); }
+    .log-src { font-family: Consolas, Monaco, monospace; font-size: .81rem; font-weight: 700; color: var(--primary-deep); }
+    .log-summary { color: var(--text-secondary); line-height: 1.42; word-break: break-word; min-width: 240px; }
+    .log-ms { font-family: Consolas, Monaco, monospace; font-size: .79rem; color: var(--text-muted); text-align: right; }
+
+    .log-action-chip {
+      display: inline-block; padding: 4px 9px; border-radius: 8px;
+      font-family: Consolas, Monaco, monospace; font-size: .75rem; font-weight: 700;
+      background: #e0f2fe; color: #0c4a6e; white-space: nowrap;
+    }
+    .log-action-chip.err { background: #ffe4e6; color: #be123c; }
+    .log-action-chip.book { background: #fef3c7; color: #92400e; }
+    .log-action-chip.auth { background: #ede9fe; color: #5b21b6; }
+    .log-row-new { animation: flashRow .85s ease; }
+    @keyframes flashRow { from { background: #ecfdf5; } to { background: transparent; } }
+
+    .section-empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: .86rem;
+    }
+
+    @media (max-width: 1080px) {
+      .ip-banner { grid-template-columns: 1fr; }
+      .port-stack { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .monitor-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .port-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="vw-topbar">
+    <a class="vw-brand" href="/index.html">
+      <img src="/logo.svg" class="vw-logo-img" alt="Vé xe nhanh">
+      <div class="vw-brand-text">
+        <span>Vé xe nhanh</span>
+        <small>Màn hình IP &amp; Giám sát hoạt động</small>
+      </div>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span id="connStateBadge" class="badge badge-indigo">Đang kết nối...</span>
+      <a class="btn btn-outline btn-sm" href="/index.html">← Trang đăng nhập</a>
+    </div>
+  </header>
+
+  <section class="ip-hero">
+    <div class="shell">
+      <div class="ip-banner">
+        <div>
+          <div class="ip-label">Địa chỉ IP thật của máy này (đọc trực tiếp từ card mạng OS)</div>
+          <div class="ip-display-row">
+            <div class="ip-big-value" id="localIpValue">Đang dò...</div>
+            <button type="button" class="ip-copy-btn" id="btnCopyIp" onclick="copyText(currentLocalIp, 'IP chính')" disabled>📋 Sao chép IP</button>
+          </div>
+          <div class="ip-hint" id="ipHint">Đang đọc danh sách card mạng thật đang hoạt động trên máy...</div>
+          <div class="if-chips" id="realInterfacesRow"></div>
+        </div>
+
+        <div class="port-stack">
+          <div class="port-pill" id="pillRmi">
+            <small>JAVA RMI</small>
+            <strong id="portRmi">1099</strong>
+          </div>
+          <div class="port-pill" id="pillTcp">
+            <small>TCP SOCKET</small>
+            <strong id="portTcp">8888</strong>
+          </div>
+          <div class="port-pill" id="pillHttp">
+            <small>WEB HTTP</small>
+            <strong id="portHttp">8080</strong>
+          </div>
+          <div class="port-pill" id="pillDb">
+            <small>DATABASE</small>
+            <strong id="dbStateText">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="shell">
+    <div class="monitor-grid">
+      <!-- Connected Machines & Online Users -->
+      <section class="card monitor-card">
+        <div class="card-title">
+          <span>🖧 Máy &amp; tài khoản kết nối</span>
+          <span id="machineCountBadge" class="badge badge-success">0</span>
+        </div>
+        <div class="sub-kpi-row">
+          <div class="sub-kpi">
+            <small>TCP Online</small>
+            <strong id="tcpOnlineCount">0</strong>
+          </div>
+          <div class="sub-kpi">
+            <small>IP Client</small>
+            <strong id="activeIpCount">0</strong>
+          </div>
+        </div>
+        <div id="peerInfoLine" class="peer-strip">
+          <span>Peer RMI</span>
+          <strong style="color:var(--text-muted);">Chưa cấu hình</strong>
+        </div>
+        <div class="machine-list" id="machineList">
+          <div class="section-empty">Chưa có máy khách nào gửi yêu cầu.</div>
+        </div>
+      </section>
+
+      <!-- Realtime Activity Log Across All Machines -->
+      <section class="card monitor-card">
+        <div class="card-title">
+          <span style="display:inline-flex;align-items:center;">
+            <span id="logLiveDot" class="live-dot"></span>
+            📋 Thao tác realtime từ các máy
+          </span>
+          <span id="logCountBadge" class="badge badge-indigo">0 sự kiện</span>
+        </div>
+
+        <div class="log-toolbar">
+          <div class="filter-group">
+            <button type="button" class="m-tab active" onclick="setLogFilter('all', this)">Tất cả</button>
+            <button type="button" class="m-tab" onclick="setLogFilter('booking', this)">Đặt vé / Thanh toán</button>
+            <button type="button" class="m-tab" onclick="setLogFilter('auth', this)">Đăng nhập</button>
+            <button type="button" class="m-tab" onclick="setLogFilter('error', this)">Chỉ lỗi</button>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-soft ctrl-btn" id="btnToggleLogPoll" onclick="toggleLogPolling()">⏸ Tạm dừng</button>
+            <button type="button" class="btn btn-outline ctrl-btn" onclick="clearRemoteLogs()">🗑 Xóa log</button>
+          </div>
+        </div>
+
+        <div class="log-scroll">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Giờ</th>
+                <th>Nguồn IP</th>
+                <th>Thao tác</th>
+                <th>Chi tiết xử lý</th>
+                <th style="text-align:right;">Độ trễ</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="activityLogBody">
+              <tr><td colspan="6" class="section-empty">Đang lắng nghe thao tác từ các máy...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    let currentLocalIp = '';
+    let currentRmiPort = 1099;
+    let onlineUsers = [];
+    let logEntries = [];
+    let lastLogId = 0;
+    let logFilter = 'all';
+    let logPolling = true;
+    let statusTimer = null;
+    let logTimer = null;
+
+    const BOOKING_ACTIONS = new Set([
+      'holdSeats', 'releaseSeats', 'createBooking', 'createPayment',
+      'confirmPayment', 'cancelBooking', 'findBookingByCode',
+      'getBookingHistory', 'getSeatMap', 'markBookingPaidByAdmin', 'cancelBookingByAdmin'
+    ]);
+    const AUTH_ACTIONS = new Set([
+      'login', 'register', 'lockUser', 'webLogin', 'webRegister', 'loginCheck', 'registerCheck'
+    ]);
+    const INTERNAL_SOURCES = new Set(['server', 'system']);
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;');
+    }
+
+    function copyText(text, label) {
+      if (!text) return;
+      navigator.clipboard?.writeText(text)
+        .then(() => showToast(`Đã sao chép ${label || 'IP'}: ${text}`, 'success'))
+        .catch(() => showToast(`${label || 'IP'}: ${text}`, 'info'));
+    }
+
+    function refreshStatus() {
+      fetch('/api/network/status')
+        .then(r => r.json())
+        .then(res => {
+          if (res.status !== 'SUCCESS' || !res.data) return;
+          const d = res.data;
+          currentLocalIp = d.localIp || '';
+          currentRmiPort = d.rmiPort || 1099;
+
+          const ipVal = document.getElementById('localIpValue');
+          const copyBtn = document.getElementById('btnCopyIp');
+          if (currentLocalIp) {
+            ipVal.textContent = currentLocalIp;
+            copyBtn.disabled = false;
+            document.getElementById('ipHint').textContent =
+              'IP thật từ card LAN/Wi-Fi đang bật — bấm vào từng nhãn bên dưới để sao chép nhanh IP.';
+          } else {
+            ipVal.textContent = 'Chưa có IP LAN/Wi-Fi';
+            copyBtn.disabled = true;
+            document.getElementById('ipHint').textContent =
+              'Không phát hiện card mạng LAN/Wi-Fi thật nào đang bật (không dùng IP ảo/giả).';
+          }
+
+          // Render ALL real OS adapters cleanly; click any pill to copy its real IP
+          const ifBox = document.getElementById('realInterfacesRow');
+          const ifs = Array.isArray(d.interfaces) ? d.interfaces : [];
+          ifBox.innerHTML = ifs.map(ni => {
+            const cls = ni.kind === 'PHYSICAL' ? 'physical' : (ni.kind === 'VPN' ? 'vpn' : 'virtual');
+            const icon = ni.kind === 'PHYSICAL' ? '📶' : (ni.kind === 'VPN' ? '🛡' : '💻');
+            const label = ni.kindLabel || ni.kind;
+            return `<button type="button" class="if-chip ${cls}" title="${esc(ni.displayName || ni.name)} — bấm để sao chép IP" onclick="copyText('${esc(ni.ip)}', '${esc(label)}')">${icon} ${esc(label)}: <strong>${esc(ni.ip)}</strong></button>`;
+          }).join('');
+
+          document.getElementById('portRmi').textContent = currentRmiPort;
+          document.getElementById('portTcp').textContent = d.tcpPort || 8888;
+          document.getElementById('portHttp').textContent = d.httpPort || 8080;
+
+          const dbOk = Boolean(d.dbOnline);
+          document.getElementById('dbStateText').textContent = dbOk ? 'ONLINE' : 'OFFLINE';
+          document.getElementById('pillDb').className = 'port-pill ' + (dbOk ? 'ok' : 'err');
+          document.getElementById('pillRmi').className = 'port-pill ok';
+          document.getElementById('pillTcp').className = 'port-pill ok';
+          document.getElementById('pillHttp').className = 'port-pill ok';
+
+          const badge = document.getElementById('connStateBadge');
+          badge.textContent = dbOk ? '🟢 Đang hoạt động' : '🔴 Mất kết nối DB';
+          badge.className = 'badge ' + (dbOk ? 'badge-success' : 'badge-danger');
+
+          const peerLine = document.getElementById('peerInfoLine');
+          if (d.peerHost && Number(d.peerPort || 0) > 0) {
+            peerLine.innerHTML = `<span>Peer: <strong>${esc(d.peerHost)}:${esc(d.peerPort)}</strong></span>` +
+              (d.peerOnline
+                ? '<span style="color:#047857;font-weight:700;">🟢 Online</span>'
+                : '<span style="color:#be123c;font-weight:700;">⚪ Offline</span>');
+          } else {
+            peerLine.innerHTML = '<span>Peer RMI</span><strong style="color:var(--text-muted);">Chạy độc lập</strong>';
+          }
+
+          onlineUsers = Array.isArray(d.onlineUsers) ? d.onlineUsers : [];
+          document.getElementById('tcpOnlineCount').textContent = Number(d.tcpClientsOnline || onlineUsers.length || 0);
+          renderMachines();
+        })
+        .catch(() => {
+          const badge = document.getElementById('connStateBadge');
+          badge.textContent = '🔴 Không phản hồi';
+          badge.className = 'badge badge-danger';
+          document.getElementById('pillRmi').className = 'port-pill err';
+          document.getElementById('pillTcp').className = 'port-pill err';
+          document.getElementById('pillHttp').className = 'port-pill err';
+          document.getElementById('pillDb').className = 'port-pill err';
+        });
+    }
+
+    function fetchActivityLogs(resetView) {
+      const qs = new URLSearchParams({ port: String(currentRmiPort), afterId: String(resetView ? 0 : lastLogId) });
+      if (currentLocalIp) qs.set('host', currentLocalIp);
+      fetch(`/api/network/activity-logs?${qs.toString()}`)
+        .then(async r => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) }))
+        .then(({ ok, status, body: res }) => {
+          if (!ok || res.status !== 'SUCCESS' || !res.data) {
+            if (logEntries.length === 0) {
+              const msg = status === 404
+                ? 'Server đang chạy bản cũ (chưa có /api/network/activity-logs). Hãy Stop → Run lại ServerMain trong IntelliJ!'
+                : (res.message || 'Không đọc được nhật ký realtime từ Java RMI Server.');
+              document.getElementById('activityLogBody').innerHTML =
+                `<tr><td colspan="6" class="section-empty" style="color:#be123c;font-weight:600;">${esc(msg)}</td></tr>`;
+            }
+            return;
+          }
+          const items = res.data.logs || [];
+          if (resetView) {
+            logEntries = [];
+            lastLogId = 0;
+          }
+          if (items.length > 0) {
+            items.forEach(e => {
+              if ((e.id || 0) > lastLogId) lastLogId = e.id;
+              e._isNew = !resetView;
+              logEntries.push(e);
+            });
+            if (logEntries.length > 150) {
+              logEntries = logEntries.slice(logEntries.length - 150);
+            }
+          }
+          renderMachines();
+          renderActivityLogs();
+        })
+        .catch(() => {});
+    }
+
+    function renderMachines() {
+      const sourceMap = new Map();
+      // Exclude internal "Server" lifecycle entries so only REAL client/machine callers appear
+      for (const e of logEntries) {
+        const src = (e.source || '').trim();
+        if (!src || INTERNAL_SOURCES.has(src.toLowerCase())) continue;
+        const prev = sourceMap.get(src);
+        sourceMap.set(src, {
+          label: src,
+          lastAction: e.action ? `${e.action}()` : '',
+          lastTime: e.time || '',
+          count: prev ? prev.count + 1 : 1,
+          kind: (e.action && (e.action.startsWith('web') || e.action === 'connectCheck')) ? 'Web' : 'RMI'
+        });
+      }
+      document.getElementById('activeIpCount').textContent = sourceMap.size;
+
+      const items = [];
+      onlineUsers.forEach(u => {
+        items.push({
+          title: String(u),
+          action: 'Đang trực tuyến',
+          meta: 'Socket',
+          tag: 'TCP'
+        });
+      });
+      Array.from(sourceMap.values()).reverse().forEach(m => {
+        items.push({
+          title: m.label,
+          action: `${m.lastAction} · ${m.lastTime}`,
+          meta: `${m.count} lượt`,
+          tag: m.kind
+        });
+      });
+
+      document.getElementById('machineCountBadge').textContent = items.length;
+      const box = document.getElementById('machineList');
+      if (items.length === 0) {
+        box.innerHTML = '<div class="section-empty">Chưa có máy khách nào kết nối hoặc gửi thao tác.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="machine-item">
+          <div class="machine-top">
+            <div class="machine-id">
+              <span class="m-dot"></span>
+              <div class="m-ip" title="${esc(it.title)}">${esc(it.title)}</div>
+            </div>
+            <span class="badge badge-indigo" style="flex-shrink:0;">${esc(it.tag)}</span>
+          </div>
+          <div class="m-meta">
+            <span title="${esc(it.action)}">${esc(it.action)}</span>
+            <strong style="white-space:nowrap;color:var(--primary-dark);">${esc(it.meta)}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setLogFilter(filter, btn) {
+      logFilter = filter;
+      btn.parentElement.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderActivityLogs();
+    }
+
+    function toggleLogPolling() {
+      logPolling = !logPolling;
+      document.getElementById('btnToggleLogPoll').textContent = logPolling ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+      document.getElementById('logLiveDot').classList.toggle('paused', !logPolling);
+      if (logPolling) fetchActivityLogs(false);
+    }
+
+    function clearRemoteLogs() {
+      const qs = new URLSearchParams({ port: String(currentRmiPort) });
+      if (currentLocalIp) qs.set('host', currentLocalIp);
+      fetch(`/api/network/activity-logs?${qs.toString()}`, { method: 'DELETE' })
+        .then(() => {
+          logEntries = [];
+          lastLogId = 0;
+          renderMachines();
+          renderActivityLogs();
+          showToast('Đã xóa nhật ký hiển thị', 'success');
+        })
+        .catch(() => {});
+    }
+
+    function renderActivityLogs() {
+      const body = document.getElementById('activityLogBody');
+      const filtered = logEntries.filter(e => {
+        if (logFilter === 'error') return e.status === 'ERROR';
+        if (logFilter === 'booking') return BOOKING_ACTIONS.has(e.action);
+        if (logFilter === 'auth') return AUTH_ACTIONS.has(e.action);
+        return true;
+      }).slice().reverse();
+
+      document.getElementById('logCountBadge').textContent = `${filtered.length} sự kiện`;
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" class="section-empty">Chưa có thao tác phù hợp. Khi người dùng đăng nhập hoặc đặt vé, log sẽ xuất hiện ngay tại đây.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(e => {
+        const isErr = e.status === 'ERROR';
+        const isBook = BOOKING_ACTIONS.has(e.action);
+        const isAuth = AUTH_ACTIONS.has(e.action);
+        const chipCls = isErr ? 'err' : (isBook ? 'book' : (isAuth ? 'auth' : ''));
+        const rowCls = e._isNew ? 'log-row-new' : '';
+        e._isNew = false;
+        return `<tr class="${rowCls}">
+          <td class="nowrap log-time">${esc(e.time)}</td>
+          <td class="nowrap log-src">${esc(e.source)}</td>
+          <td class="nowrap"><span class="log-action-chip ${chipCls}">${esc(e.action)}()</span></td>
+          <td class="log-summary">${esc(e.summary)}</td>
+          <td class="nowrap log-ms">${Number(e.durationMs || 0)} ms</td>
+          <td class="nowrap"><span class="badge ${isErr ? 'badge-danger' : 'badge-success'}">${isErr ? 'LỖI' : 'OK'}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    refreshStatus();
+    setTimeout(() => fetchActivityLogs(true), 250);
+    statusTimer = setInterval(refreshStatus, 5000);
+    logTimer = setInterval(() => { if (logPolling) fetchActivityLogs(false); }, 2000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+@startuml communication_diagram
+!pragma layout smetana
+title Bieu Do Giao Tiep (Communication Diagram)\nTuong tac khi Khach Hang dat ve
+skinparam backgroundColor white
+skinparam object {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+object ":Customer" as cust
+object ":SocketClient" as sc
+object ":ClientHandler" as ch
+object ":SessionManager" as sm
+object ":CustomerService" as cs
+object ":SeatRepository" as sr
+object ":BookingRepository" as br
+object ":PaymentGateway" as pg
+object ":ClientManager" as cm
+object ":MySQL" as db
+
+cust -- sc
+sc -- ch
+ch -- sm
+ch -- cs
+cs -- sr
+cs -- br
+cs -- pg
+cs -- cm
+sr -- db
+br -- db
+pg -- db
+
+cust --> sc : 1: sendRequest(TRIP_SEARCH)
+sc --> ch : 1.1: Request(action, token, data)
+ch --> sm : 1.2: getUser(token)
+ch --> cs : 1.3: searchTrips(dep, dest, date)
+cs --> db : 1.3.1: SELECT trips
+
+cust --> sc : 2: sendRequest(SEAT_MAP)
+sc --> ch : 2.1: Request(SEAT_MAP, tripId)
+ch --> cs : 2.2: getSeatMap(tripId)
+cs --> sr : 2.2.1: getTripSeatStatus(tripId)
+sr --> db : 2.2.1.1: SELECT seats JOIN trip_seat_status
+
+cust --> sc : 3: sendRequest(SEAT_HOLD)
+sc --> ch : 3.1: Request(SEAT_HOLD, seatIds)
+ch --> cs : 3.2: holdSeats(tripId, seatIds, custId)
+cs --> sr : 3.2.1: lockAndHoldSeat()
+sr --> db : 3.2.1.1: UPDATE trip_seat_status
+cs --> cm : 3.3: broadcastEvent(SEAT_STATUS_CHANGED)
+
+cust --> sc : 4: sendRequest(BOOKING_CREATE)
+sc --> ch : 4.1: Request(BOOKING_CREATE)
+ch --> cs : 4.2: createBooking(custId, tripId, seatIds)
+cs --> br : 4.2.1: createBooking()
+br --> db : 4.2.1.1: INSERT bookings, booking_details
+
+cust --> sc : 5: sendRequest(PAYMENT_CREATE)
+sc --> ch : 5.1: Request(PAYMENT_CREATE)
+ch --> cs : 5.2: createPayment(bookingId, custId)
+cs --> pg : 5.2.1: createPayment(booking)
+pg --> db : 5.2.1.1: INSERT payments
+
+@enduml

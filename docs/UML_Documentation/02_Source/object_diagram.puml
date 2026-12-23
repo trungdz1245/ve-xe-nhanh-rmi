@@ -1,0 +1,119 @@
+@startuml object_diagram
+!pragma layout smetana
+title Biểu Đồ Đối Tượng (Object Diagram)\nTrạng thái hệ thống khi Khách hàng đặt vé chuyến xe
+skinparam backgroundColor white
+skinparam object {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+object "admin1 : UserDTO" as admin {
+    userId = 1
+    username = "admin"
+    fullName = "Quan Tri Vien"
+    role = ADMIN
+    status = "ACTIVE"
+}
+
+object "customer1 : UserDTO" as cust {
+    userId = 2
+    username = "nguyenvana"
+    fullName = "Nguyen Van A"
+    email = "vana@email.com"
+    phone = "0901234567"
+    role = CUSTOMER
+    status = "ACTIVE"
+    token = "uuid-cust-token"
+}
+
+object "driver1 : UserDTO" as driver {
+    userId = 3
+    username = "taixe01"
+    fullName = "Tran Van B"
+    role = DRIVER
+    status = "ACTIVE"
+}
+
+object "route1 : RouteDTO" as route {
+    routeId = 1
+    departure = "TP.HCM"
+    destination = "Da Lat"
+    distanceKm = 310.5
+    estimatedDuration = 420
+}
+
+object "bus1 : BusDTO" as bus {
+    busId = 1
+    plateNumber = "51B-12345"
+    busType = "Giuong nam"
+    totalSeats = 40
+    status = "ACTIVE"
+}
+
+object "seat1 : SeatDTO" as seat1 {
+    seatId = 1
+    busId = 1
+    seatNumber = "A01"
+    seatType = "STANDARD"
+    status = BOOKED
+}
+
+object "seat2 : SeatDTO" as seat2 {
+    seatId = 2
+    busId = 1
+    seatNumber = "A02"
+    seatType = "VIP"
+    status = AVAILABLE
+}
+
+object "trip1 : TripDTO" as trip {
+    tripId = 1
+    routeId = 1
+    busId = 1
+    driverId = 3
+    departureTime = "2026-12-01 08:00"
+    arrivalTime = "2026-12-01 15:00"
+    ticketPrice = 250000
+    status = SCHEDULED
+}
+
+object "booking1 : BookingDTO" as booking {
+    bookingId = 1
+    bookingCode = "BK20261201001"
+    customerId = 2
+    tripId = 1
+    totalAmount = 250000
+    status = CONFIRMED
+}
+
+object "detail1 : BookingDetailDTO" as detail {
+    detailId = 1
+    bookingId = 1
+    seatId = 1
+    seatNumber = "A01"
+    price = 250000
+    status = "CONFIRMED"
+    boardingStatus = "NOT_BOARDED"
+}
+
+object "payment1 : PaymentDTO" as payment {
+    paymentId = 1
+    bookingId = 1
+    transactionCode = "VNP-20261129-1"
+    provider = "VNPAY_SANDBOX"
+    amount = 250000
+    status = "SUCCESS"
+}
+
+cust -- booking
+booking -- trip
+booking *-- detail
+detail -- seat1
+trip -- route
+trip -- bus
+trip -- driver
+bus *-- seat1
+bus *-- seat2
+booking -- payment
+
+@enduml

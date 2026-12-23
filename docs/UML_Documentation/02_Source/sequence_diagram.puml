@@ -1,0 +1,157 @@
+@startuml sequence_diagram
+title Bieu Do Tuan Tu (Sequence Diagram)\nLuong Dat Ve va Thanh Toan qua TCP Socket
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor #A80036
+    LifeLineBorderColor #A80036
+    ParticipantBackgroundColor #FEFECE
+}
+
+actor "Khach Hang" as Customer
+participant "SocketClient" as SC
+participant "ClientHandler" as CH
+participant "SessionManager" as SM
+participant "AuthService" as Auth
+participant "CustomerService" as CustSvc
+participant "SeatRepository" as SeatRepo
+participant "BookingRepository" as BookRepo
+participant "PaymentGateway\n(MockVNPayService)" as PG
+participant "ClientManager" as CM
+database "MySQL" as DB
+
+== 1. Dang Nhap ==
+
+Customer -> SC : login(username, password)
+activate SC
+SC -> CH : Request{action=AUTH_LOGIN}
+activate CH
+CH -> Auth : login(username, password)
+activate Auth
+Auth -> DB : findByUsername(username)
+DB --> Auth : UserDTO
+Auth -> Auth : BCrypt.checkpw()
+Auth -> SM : createSession(user)
+SM --> Auth : token (UUID)
+Auth --> CH : UserDTO (with token)
+deactivate Auth
+CH -> CM : registerClient(username, this)
+CH -> CM : broadcastEvent(USER_STATUS)
+CH --> SC : Response{SUCCESS, UserDTO}
+deactivate CH
+SC --> Customer : UserDTO
+deactivate SC
+
+== 2. Tra Cuu Chuyen Xe ==
+
+Customer -> SC : searchTrips(dep, dest, date)
+activate SC
+SC -> CH : Request{action=TRIP_SEARCH}
+activate CH
+CH -> SM : getUser(token)
+SM --> CH : sessionUser
+CH -> CustSvc : searchTrips(dep, dest, date)
+activate CustSvc
+CustSvc -> DB : SELECT trips
+DB --> CustSvc : List<TripDTO>
+CustSvc --> CH : List<TripDTO>
+deactivate CustSvc
+CH --> SC : Response{SUCCESS, List<TripDTO>}
+deactivate CH
+SC --> Customer : List<TripDTO>
+deactivate SC
+
+== 3. Xem So Do Ghe ==
+
+Customer -> SC : getSeatMap(tripId)
+activate SC
+SC -> CH : Request{action=SEAT_MAP}
+activate CH
+CH -> CustSvc : getSeatMap(tripId)
+activate CustSvc
+CustSvc -> SeatRepo : getTripSeatStatus(tripId)
+SeatRepo -> DB : SELECT seats + trip_seat_status
+DB --> SeatRepo : ResultSet
+SeatRepo --> CustSvc : List<SeatDTO>
+CustSvc --> CH : List<SeatDTO>
+deactivate CustSvc
+CH --> SC : Response{SUCCESS, List<SeatDTO>}
+deactivate CH
+SC --> Customer : List<SeatDTO>
+deactivate SC
+
+== 4. Giu Ghe (Hold Seat) ==
+
+Customer -> SC : holdSeats(tripId, seatIds)
+activate SC
+SC -> CH : Request{action=SEAT_HOLD}
+activate CH
+CH -> CustSvc : holdSeats(tripId, seatIds, custId)
+activate CustSvc
+
+loop for each seatId
+    CustSvc -> SeatRepo : lockAndHoldSeat()
+    SeatRepo -> DB : UPDATE trip_seat_status=HELD\nINSERT seat_holds
+    DB --> SeatRepo : success
+end
+
+CustSvc -> CM : broadcastEvent(SEAT_STATUS_CHANGED)
+CustSvc --> CH : true
+deactivate CustSvc
+CH --> SC : Response{SUCCESS}
+deactivate CH
+SC --> Customer : success
+deactivate SC
+
+== 5. Dat Ve ==
+
+Customer -> SC : createBooking(tripId, seatIds)
+activate SC
+SC -> CH : Request{action=BOOKING_CREATE}
+activate CH
+CH -> CustSvc : createBooking(custId, tripId, seatIds)
+activate CustSvc
+CustSvc -> BookRepo : createBooking()
+activate BookRepo
+BookRepo -> DB : INSERT bookings + booking_details\nUPDATE trip_seat_status=BOOKED
+DB --> BookRepo : bookingId
+BookRepo --> CustSvc : BookingDTO
+deactivate BookRepo
+CustSvc -> CM : broadcastEvent(SEAT_STATUS_CHANGED)
+CustSvc --> CH : BookingDTO
+deactivate CustSvc
+CH --> SC : Response{SUCCESS, BookingDTO}
+deactivate CH
+SC --> Customer : BookingDTO
+deactivate SC
+
+== 6. Thanh Toan ==
+
+Customer -> SC : createPayment(bookingId)
+activate SC
+SC -> CH : Request{action=PAYMENT_CREATE}
+activate CH
+CH -> CustSvc : createPayment(bookingId, custId)
+activate CustSvc
+CustSvc -> PG : createPayment(booking)
+activate PG
+PG -> DB : INSERT payments (PENDING)
+DB --> PG : paymentId
+PG --> CustSvc : PaymentDTO
+deactivate PG
+CustSvc --> CH : PaymentDTO
+deactivate CustSvc
+
+CH -> CustSvc : confirmPayment(bookingId)
+activate CustSvc
+CustSvc -> DB : UPDATE payments=SUCCESS\nUPDATE bookings=CONFIRMED
+DB --> CustSvc : true
+CustSvc -> CM : broadcastEvent(SEAT_STATUS_CHANGED)
+CustSvc --> CH : true
+deactivate CustSvc
+
+CH --> SC : Response{SUCCESS, PaymentDTO}
+deactivate CH
+SC --> Customer : PaymentDTO
+deactivate SC
+
+@enduml

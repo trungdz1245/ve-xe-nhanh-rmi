@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhắc lịch khởi hành – Vé xe nhanh</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f7;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f7;padding:32px 12px;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(12,45,72,.10);border:1px solid #d8e2e9;">
+
+      <!-- HEADER -->
+      <tr>
+        <td style="background:linear-gradient(135deg,#072034 0%,#0c3552 52%,#0d9488 100%);padding:28px 32px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:6px;">🚌</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:800;">Vé xe nhanh</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,.86);font-size:13px;">Nhắc lịch khởi hành chuyến xe của bạn</p>
+        </td>
+      </tr>
+
+      <!-- BADGE -->
+      <tr>
+        <td style="padding:28px 32px 0;text-align:center;">
+          <div style="display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:8px 20px;font-size:13px;font-weight:700;"
+               th:text="${'🕒 Sắp khởi hành sau khoảng ' + remainingText}">🕒 Sắp khởi hành sau khoảng 2 giờ</div>
+          <h2 style="margin:14px 0 6px;font-size:22px;color:#0c2d48;font-weight:800;">Chuyến xe của bạn sắp xuất bến!</h2>
+          <p style="margin:0;color:#5c7287;font-size:14px;">Vui lòng có mặt tại điểm đón trước giờ chạy ít nhất <strong>15–20 phút</strong> và chuẩn bị sẵn mã vé điện tử QR.</p>
+        </td>
+      </tr>
+
+      <!-- ROUTE -->
+      <tr>
+        <td style="padding:22px 32px;">
+          <div style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:18px;text-align:center;">
+            <div style="font-size:11px;color:#0f766e;font-weight:800;text-transform:uppercase;letter-spacing:.08em;">Hành trình</div>
+            <div style="font-size:20px;font-weight:900;color:#0c2d48;margin-top:6px;">
+              <span th:text="${booking.departure}">Hà Nội</span>
+              <span style="color:#0d9488;margin:0 8px;">→</span>
+              <span th:text="${booking.destination}">Đà Nẵng</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#ea580c;margin-top:6px;" th:text="${'Khởi hành: ' + booking.departureTime}">Khởi hành: 2026-12-21 00:00:00</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- INFO GRID -->
+      <tr>
+        <td style="padding:0 32px 22px;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafb;border-radius:12px;border:1px solid #d8e2e9;">
+            <tr>
+              <td style="padding:14px 20px;border-right:1px solid #d8e2e9;width:50%;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;">Mã đặt vé</div>
+                <div style="font-size:14px;font-weight:800;color:#0c2d48;" th:text="${booking.bookingCode}">VWN-20261220-ABCD1234</div>
+              </td>
+              <td style="padding:14px 20px;width:50%;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;">Ghế ngồi</div>
+                <div style="font-size:15px;font-weight:800;color:#ea580c;" th:text="${booking.seats ?: '—'}">A03</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 20px;border-top:1px solid #d8e2e9;border-right:1px solid #d8e2e9;width:50%;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;">Biển số xe</div>
+                <div style="font-size:14px;font-weight:700;color:#0f2137;" th:text="${booking.plateNumber ?: '—'}">29B-888.88</div>
+              </td>
+              <td style="padding:14px 20px;border-top:1px solid #d8e2e9;width:50%;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;">Tài xế</div>
+                <div style="font-size:14px;font-weight:700;color:#0f2137;" th:text="${booking.driverName ?: 'Đang phân công'}">Nguyễn Văn Lái</div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding:14px 20px;border-top:1px solid #d8e2e9;">
+                <div style="font-size:11px;color:#5c7287;font-weight:700;text-transform:uppercase;">Thanh toán</div>
+                <div th:if="${isPayOnBoard}" style="font-size:14px;font-weight:800;color:#b45309;margin-top:3px;">
+                  💵 Thanh toán khi lên xe — Vui lòng chuẩn bị <span th:text="${totalAmountFormatted}">350.000 ₫</span>
+                </div>
+                <div th:if="${!isPayOnBoard}" style="font-size:14px;font-weight:800;color:#059669;margin-top:3px;">
+                  ✓ Đã thanh toán hoàn tất (<span th:text="${totalAmountFormatted}">350.000 ₫</span>)
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- CTA -->
+      <tr>
+        <td style="padding:0 32px 28px;text-align:center;">
+          <a th:href="${baseUrl + '/customer.html?tab=tickets'}"
+             style="display:inline-block;background:linear-gradient(135deg,#0d9488,#0f766e);color:#ffffff;text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;">
+            Mở vé điện tử QR check-in →
+          </a>
+        </td>
+      </tr>
+
+      <!-- FOOTER -->
+      <tr>
+        <td style="background:#f8fafb;padding:16px 32px;text-align:center;border-top:1px solid #d8e2e9;">
+          <p style="margin:0;color:#64748b;font-size:12px;">
+            Chúc quý khách có một chuyến đi an toàn, thoải mái cùng <strong>Vé xe nhanh</strong>!<br>
+            Email gửi tới <span th:text="${customerEmail}">khachhang@gmail.com</span>.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

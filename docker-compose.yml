@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 1. Ứng dụng Spring Boot & TCP Socket Server
+  app:
+    build: .
+    container_name: bus_booking_spring
+    restart: unless-stopped
+    ports:
+      - "8080:8080"        # Spring Boot Web Portal & REST API
+      - "8888:8888"        # TCP Socket Server
+      - "8889:8889/udp"    # UDP Audio Relay
+    environment:
+      - PORT=8080
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=bus_booking
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 2. Cơ sở dữ liệu MySQL 8.0 Cloud/Docker
+  db:
+    image: mysql:8.0
+    container_name: bus_booking_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: bus_booking
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
