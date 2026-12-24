@@ -496,54 +496,94 @@ public class DataSyncServiceImpl extends UnicastRemoteObject implements DataSync
         }
     }
 
+    private long resolveLocalBookingId(Connection conn, SyncPayload p) throws SQLException {
+        String code = p.getString("bookingCode");
+        if (code != null && !code.isBlank()) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT booking_id FROM bookings WHERE booking_code = ?")) {
+                ps.setString(1, code.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) return rs.getLong("booking_id");
+                }
+            }
+        }
+        Long id = p.getLong("bookingId");
+        return id != null ? id : 0L;
+    }
+
     private void applyAddBooking(Connection conn, SyncPayload p) throws SQLException {
         BookingDTO b = (BookingDTO) p.get("booking");
         String holdExpiresAt = p.getString("holdExpiresAt");
         conn.setAutoCommit(false);
         try {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT IGNORE INTO bookings (booking_id, booking_code, customer_id, trip_id, total_amount, status) VALUES (?, ?, ?, ?, ?, 'PENDING')")) {
-                ps.setLong(1, b.getBookingId());
-                ps.setString(2, b.getBookingCode());
-                ps.setLong(3, b.getCustomerId());
-                ps.setLong(4, b.getTripId());
-                ps.setBigDecimal(5, b.getTotalAmount());
-                ps.executeUpdate();
+            // Tìm theo booking_code (duy nhất toàn cục VWN-...) để tránh đụng AUTO_INCREMENT booking_id giữa 2 DB độc lập
+            long localBookingId = 0;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT booking_id FROM bookings WHERE booking_code = ?")) {
+                ps.setString(1, b.getBookingCode());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) localBookingId = rs.getLong("booking_id");
+                }
             }
-            if (b.getDetails() != null) {
+            if (localBookingId <= 0) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO bookings (booking_code, customer_id, trip_id, total_amount, status, expires_at) VALUES (?, ?, ?, ?, 'PENDING', ?)",
+                        Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, b.getBookingCode());
+                    ps.setLong(2, b.getCustomerId());
+                    ps.setLong(3, b.getTripId());
+                    ps.setBigDecimal(4, b.getTotalAmount());
+                    ps.setString(5, holdExpiresAt != null ? holdExpiresAt : SyncContext.nowStr());
+                    ps.executeUpdate();
+                    try (ResultSet gk = ps.getGeneratedKeys()) {
+                        if (gk.next()) localBookingId = gk.getLong(1);
+                    }
+                }
+            }
+            if (localBookingId > 0 && b.getDetails() != null) {
                 for (BookingDetailDTO d : b.getDetails()) {
+                    long localDetailId = 0;
                     try (PreparedStatement ps = conn.prepareStatement(
-                            "INSERT IGNORE INTO booking_details (detail_id, booking_id, seat_id, price, status) VALUES (?, ?, ?, ?, 'HELD')")) {
-                        ps.setLong(1, d.getDetailId());
-                        ps.setLong(2, b.getBookingId());
-                        ps.setLong(3, d.getSeatId());
-                        ps.setBigDecimal(4, d.getPrice());
-                        ps.executeUpdate();
+                            "SELECT detail_id FROM booking_details WHERE booking_id = ? AND seat_id = ?")) {
+                        ps.setLong(1, localBookingId);
+                        ps.setLong(2, d.getSeatId());
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next()) localDetailId = rs.getLong("detail_id");
+                        }
                     }
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "INSERT IGNORE INTO boarding_records (booking_detail_id, status) VALUES (?, 'NOT_BOARDED')")) {
-                        ps.setLong(1, d.getDetailId());
-                        ps.executeUpdate();
+                    if (localDetailId <= 0) {
+                        try (PreparedStatement ps = conn.prepareStatement(
+                                "INSERT INTO booking_details (booking_id, seat_id, price, status) VALUES (?, ?, ?, 'HELD')",
+                                Statement.RETURN_GENERATED_KEYS)) {
+                            ps.setLong(1, localBookingId);
+                            ps.setLong(2, d.getSeatId());
+                            ps.setBigDecimal(3, d.getPrice());
+                            ps.executeUpdate();
+                            try (ResultSet gk = ps.getGeneratedKeys()) {
+                                if (gk.next()) localDetailId = gk.getLong(1);
+                            }
+                        }
                     }
-                    // Guarded update: nếu 2 Server chung DB, bản ghi booking đã COMMIT và có thể đã tiến lên BOOKED/CANCELLED.
-                    // KHÔNG BAO GIỜ hạ cấp ghế BOOKED về HELD hoặc ghi đè booking_detail_id của đơn vé khác!
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "UPDATE trip_seat_status SET status = 'HELD', booking_detail_id = ?, hold_customer_id = ?, hold_expires_at = ?, updated_at = ? " +
-                                    "WHERE trip_id = ? AND seat_id = ? AND (" +
-                                    "  status = 'AVAILABLE' OR " +
-                                    "  (status = 'HELD' AND hold_expires_at IS NOT NULL AND hold_expires_at < NOW()) OR " +
-                                    "  (status = 'HELD' AND hold_customer_id = ? AND booking_detail_id IS NULL)" +
-                                    ")")) {
-                        ps.setLong(1, d.getDetailId());
-                        ps.setLong(2, b.getCustomerId());
-                        ps.setString(3, holdExpiresAt != null ? holdExpiresAt : SyncContext.nowStr());
-                        ps.setString(4, SyncContext.nowStr());
-                        ps.setLong(5, b.getTripId());
-                        ps.setLong(6, d.getSeatId());
-                        ps.setLong(7, b.getCustomerId());
-                        ps.executeUpdate();
-                    } catch (SQLIntegrityConstraintViolationException ignored) {
-                        // Đã gắn cho đúng booking_detail_id này rồi (chung DB) hoặc đơn khác thắng
+                    if (localDetailId > 0) {
+                        try (PreparedStatement ps = conn.prepareStatement(
+                                "INSERT IGNORE INTO boarding_records (booking_detail_id, status) VALUES (?, 'NOT_BOARDED')")) {
+                            ps.setLong(1, localDetailId);
+                            ps.executeUpdate();
+                        }
+                        try (PreparedStatement ps = conn.prepareStatement(
+                                "UPDATE trip_seat_status SET status = 'HELD', booking_detail_id = ?, hold_customer_id = ?, hold_expires_at = ?, updated_at = ? " +
+                                        "WHERE trip_id = ? AND seat_id = ? AND (" +
+                                        "  status = 'AVAILABLE' OR " +
+                                        "  (status = 'HELD' AND hold_expires_at IS NOT NULL AND hold_expires_at < NOW()) OR " +
+                                        "  (status = 'HELD' AND hold_customer_id = ? AND booking_detail_id IS NULL)" +
+                                        ")")) {
+                            ps.setLong(1, localDetailId);
+                            ps.setLong(2, b.getCustomerId());
+                            ps.setString(3, holdExpiresAt != null ? holdExpiresAt : SyncContext.nowStr());
+                            ps.setString(4, SyncContext.nowStr());
+                            ps.setLong(5, b.getTripId());
+                            ps.setLong(6, d.getSeatId());
+                            ps.setLong(7, b.getCustomerId());
+                            ps.executeUpdate();
+                        } catch (SQLIntegrityConstraintViolationException ignored) {}
                     }
                 }
             }
@@ -551,7 +591,7 @@ public class DataSyncServiceImpl extends UnicastRemoteObject implements DataSync
             ClientManager.broadcastEvent(ProtocolConstants.EVENT_SEAT_STATUS_CHANGED, b.getTripId());
             com.bus.common.rmi.RmiActivityLog.server().record(
                     "syncBooking",
-                    "Đồng bộ đặt vé " + b.getBookingCode() + " (chuyến #" + b.getTripId() + ") → đã báo Client cập nhật ghế",
+                    "Đồng bộ đặt vé " + b.getBookingCode() + " (chuyến #" + b.getTripId() + ") → đã cập nhật DB & báo Client",
                     "Peer",
                     "OK",
                     0);
@@ -625,7 +665,8 @@ public class DataSyncServiceImpl extends UnicastRemoteObject implements DataSync
     }
 
     private void applyPaymentPayOnBoard(Connection conn, SyncPayload p) throws SQLException {
-        long bookingId = p.getLong("bookingId");
+        long bookingId = resolveLocalBookingId(conn, p);
+        if (bookingId <= 0) return;
         conn.setAutoCommit(false);
         try {
             try (PreparedStatement ps = conn.prepareStatement("UPDATE bookings SET status = 'CONFIRMED', expires_at = NULL WHERE booking_id = ?")) {
@@ -681,7 +722,8 @@ public class DataSyncServiceImpl extends UnicastRemoteObject implements DataSync
     }
 
     private void applyPaymentSuccess(Connection conn, SyncPayload p) throws SQLException {
-        long bookingId = p.getLong("bookingId");
+        long bookingId = resolveLocalBookingId(conn, p);
+        if (bookingId <= 0) return;
         String txnNo = p.getString("providerTxnNo");
         conn.setAutoCommit(false);
         try {

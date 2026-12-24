@@ -225,6 +225,7 @@ public class PaymentRepository {
                     conn.commit();
                     RmiSyncClient.pushUpdate("PAYMENT_SUCCESS", new SyncPayload()
                             .put("bookingId", bookingId)
+                            .put("bookingCode", findBookingCodeById(bookingId))
                             .put("providerTxnNo", providerTxnNo));
                     return true;
                 }
@@ -264,6 +265,7 @@ public class PaymentRepository {
                 conn.commit();
                 RmiSyncClient.pushUpdate("PAYMENT_SUCCESS", new SyncPayload()
                         .put("bookingId", bookingId)
+                        .put("bookingCode", findBookingCodeById(bookingId))
                         .put("providerTxnNo", providerTxnNo));
                 return true;
             } catch (Exception ex) {
@@ -379,6 +381,7 @@ public class PaymentRepository {
                 conn.commit();
                 RmiSyncClient.pushUpdate("PAYMENT_PAY_ON_BOARD", new SyncPayload()
                         .put("bookingId", bookingId)
+                        .put("bookingCode", findBookingCodeById(bookingId))
                         .put("transactionCode", result.getTransactionCode()));
                 return result;
             } catch (Exception ex) {
@@ -465,6 +468,7 @@ public class PaymentRepository {
                 conn.commit();
                 RmiSyncClient.pushUpdate("PAYMENT_SUCCESS", new SyncPayload()
                         .put("bookingId", bookingId)
+                        .put("bookingCode", findBookingCodeById(bookingId))
                         .put("providerTxnNo", ref));
                 return true;
             } catch (Exception ex) {
@@ -556,5 +560,16 @@ public class PaymentRepository {
         p.setProviderTransactionNo(rs.getString("provider_transaction_no"));
         p.setPaidAt(rs.getString("paid_at"));
         return p;
+    }
+
+    private String findBookingCodeById(long bookingId) {
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT booking_code FROM bookings WHERE booking_id = ?")) {
+            ps.setLong(1, bookingId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getString("booking_code");
+            }
+        } catch (SQLException ignored) {}
+        return null;
     }
 }

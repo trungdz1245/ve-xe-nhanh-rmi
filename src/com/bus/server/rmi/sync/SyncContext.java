@@ -105,6 +105,10 @@ public class SyncContext {
         try {
             String raw = com.bus.server.config.DatabaseConfig.getDbPath().toLowerCase();
             if (raw.startsWith("127.0.0.1:")) raw = "localhost:" + raw.substring("127.0.0.1:".length());
+            // Nếu DB nằm ở localhost của từng máy, ghép thêm localIp để phân biệt 2 DB độc lập trên 2 máy khác nhau!
+            if (raw.startsWith("localhost:") && localIp != null && !localIp.isBlank()) {
+                raw = localIp.toLowerCase() + "|" + raw;
+            }
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
